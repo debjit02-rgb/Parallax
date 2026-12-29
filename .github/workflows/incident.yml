@@ -1,0 +1,11 @@
+name: Reproduce QR incident
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject expired QR passes
+        run: python3 -c "from attendance import valid; assert not valid(60, 60), 'Pass accepted at expiry'"
