@@ -5,8 +5,8 @@ SOURCE='def valid(age, ttl):\n    return 0 <= age <= ttl\n'
 def fetch(run,connector=False):
     if not str(run).isdigit(): raise ValueError('Numeric Actions run ID required')
     if connector:
-        c=json.loads(subprocess.check_output(['sprite-env','connectors','find','github'],timeout=15))
-        if c.get('match')!='connected': raise RuntimeError('GitHub connector not connected')
+        c=json.loads(subprocess.check_output(['sprite-env','connectors','find','parallax-public'],timeout=15))
+        if c.get('match')!='connected': raise RuntimeError('Public GitHub connector unavailable')
         base=c['connector']['gateway_base_url'].rstrip('/')
     def read(path):
         url=f'/repos/{REPO}/'+path

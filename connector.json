@@ -1,0 +1,10 @@
+{
+  "name": "parallax-public",
+  "description": "Public GitHub API for Parallax. Pins the API version without GitHub credentials.",
+  "access_policy": {"name_prefix": "parallax-control"},
+  "base_api_url": "https://api.github.com",
+  "auth_method": "custom_header",
+  "auth_custom_header_name": "X-GitHub-Api-Version",
+  "access_token": "2026-03-10",
+  "test_url": "https://api.github.com/repos/debjit02-rgb/Parallax"
+}

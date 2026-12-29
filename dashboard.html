@@ -27,7 +27,7 @@ let current,failedOnly=false;
 $('source').textContent=d.meta.run?'GitHub #'+d.meta.run+' ↗':'Local fixture';
 if(d.meta.run)$('source').href='https://github.com/debjit02-rgb/Parallax/actions/runs/'+d.meta.run;
 $('stamp').textContent=(d.meta.sha?.slice(0,7)||'Fixture')+' · '+d.time;
-$('mode').textContent='Recorded run · '+(d.ai?'Qwen 2.5':'Preset')+' · '+(d.fly?(d.connector?'Fly Sprites + GitHub connector':'Fly Sprites + gh'):'Local Python');
+$('mode').textContent='Recorded run · '+(d.ai?'Qwen 2.5':'Preset')+' · '+(d.fly?(d.connector?'Fly Sprites + public API connector':'Fly Sprites + gh'):'Local Python');
 $('base').textContent=d.base.score+' / '+d.cases.length+' passed';
 function probe(){
  const a=Number($('slider').value);

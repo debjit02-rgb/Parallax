@@ -44,10 +44,11 @@ flyctl sprites create parallax-control -o personal --skip-console --idle-timeout
 for n in 1 2 3; do
   flyctl sprites create parallax-$n -o personal --skip-console --idle-timeout 30s --max-cpus 1 --max-ram-gb 1 --ephemeral-disk
 done
-flyctl sprites connectors find github -o personal -s parallax-control
+flyctl sprites api -o personal /v1/oauth/connections/custom_api -X POST -H 'Content-Type: application/json' -d @connector.json
+flyctl sprites connectors find parallax-public -o personal -s parallax-control
 ```
 
-[Connect GitHub](https://docs.fly.io/sprites/sprites-2/connectors) for the control Sprite only. Limit access to reading Actions and Contents on this repository. The controller needs GET access to the run, its jobs and the pinned contents of attendance.py.
+Use the [custom API connector](https://docs.fly.io/sprites/api/connectors/create-a-custom-api-connector) named parallax-public. The create call updates an existing connector with that name. Check for conflicts before provisioning. The value in the access_token field is the public API version string. Fly inserts it into X-GitHub-Api-Version on requests to api.github.com. No private GitHub token or GitHub OAuth authorization is needed. The gateway grants access to Sprite names beginning with parallax-control. Calls are subject to GitHub's unauthenticated rate limits.
 
 ```sh
 python3 run.py --run 52571916669 --ai --fly
@@ -57,7 +58,7 @@ Use --local-source alongside --fly to use gh on the host while keeping cloud exe
 
 ## Architecture and limits
 
-1. The host dispatches a read-only incident check to parallax-control. The GitHub connector supplies credentials through its gateway. Source outside the single reviewed fixture is rejected.
+1. The host dispatches a read-only incident check to parallax-control. The custom Fly connector routes three public GitHub reads through its gateway and pins the API version. Source outside the single reviewed fixture is rejected.
 2. The controller reproduces the baseline. Qwen runs on the developer's machine through Ollama. Its JSON must identify three distinct alternatives from six allowed expressions.
 3. The host dispatches the candidate programs concurrently to parallax-1, parallax-2 and parallax-3. Recorded durations include transport and cold starts.
 4. The host and controller independently compare the results. Missing data, failed requests and disagreement stop report generation. A tie or no passing candidate yields no patch.
