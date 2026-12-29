@@ -1,0 +1,609 @@
+{
+  "date": "2026-12-30",
+  "environment": "Linux x86_64, Wasmtime 51, wasi-python 0.1.8, Chromium 143",
+  "model": "Local Qwen3 0.6B Q4_K_M with node-llama-cpp 3.22.5; bounded expression search on GGUF retries",
+  "github": "https://github.com/jkoppel/QuixBugs",
+  "scope": "One Python function, six checked-in cases and three additional checks. No cloud execution.",
+  "browser_runs": [
+    {
+      "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": {
+        "file": "python_programs/max_sublist_sum.py",
+        "function": "max_sublist_sum",
+        "cases": "json_testcases/max_sublist_sum.json"
+      },
+      "verdict": "Verified",
+      "winner": 1,
+      "ms": 82003,
+      "base": {
+        "passed": 3,
+        "total": 9
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "Missing or unsafe change"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 nonnegative negative minimum zero",
+              "ms": 1244,
+              "regressions": [],
+              "diff_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c",
+              "checks": {
+                "passed": 9,
+                "total": 9
+              }
+            }
+          ],
+          "clean": {
+            "passed": 9,
+            "total": 9
+          }
+        },
+        {
+          "id": 2,
+          "verdict": "Execution failed",
+          "attempts": [
+            {
+              "number": 1,
+              "error": "RuntimeError"
+            }
+          ]
+        }
+      ],
+      "browser_checks": [
+        "1440 live evidence and download passed",
+        "390 live evidence and download passed"
+      ]
+    },
+    {
+      "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": {
+        "file": "python_programs/max_sublist_sum.py",
+        "function": "max_sublist_sum",
+        "cases": "json_testcases/max_sublist_sum.json"
+      },
+      "verdict": "Verified",
+      "winner": 1,
+      "ms": 52954,
+      "base": {
+        "passed": 3,
+        "total": 9
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "ms": 2017,
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/1"
+              ],
+              "diff_sha256": "44d6722b0beb4d6664b9011ebf4d7f0000dc58056d20ffd6eea0653af184eab4",
+              "checks": {
+                "passed": 0,
+                "total": 9
+              }
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "ms": 2721,
+              "regressions": [],
+              "diff_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c",
+              "checks": {
+                "passed": 9,
+                "total": 9
+              }
+            }
+          ],
+          "clean": {
+            "passed": 9,
+            "total": 9
+          }
+        },
+        {
+          "id": 2,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "ms": 2153,
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/1"
+              ],
+              "diff_sha256": "c3a9055211ccc4362440a123d7e9c886df6077adb1c64b6b65c6fd7ed439f2d5",
+              "checks": {
+                "passed": 0,
+                "total": 9
+              }
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 upper bound at zero",
+              "ms": 2698,
+              "regressions": [
+                "test_parallax_contract.py::test_row_3"
+              ],
+              "diff_sha256": "e46743aed5f8152518ac358de30942d4ba0e7beff88a003588c396c3f9512264",
+              "checks": {
+                "passed": 2,
+                "total": 9
+              }
+            }
+          ]
+        }
+      ],
+      "browser_checks": [
+        "1440 live evidence and download passed",
+        "390 live evidence and download passed"
+      ],
+      "additional_checks": [
+        "Git applies to fresh snapshot 4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "625 additional length-four vectors passed"
+      ]
+    },
+    {
+      "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": {
+        "file": "python_programs/max_sublist_sum.py",
+        "function": "max_sublist_sum",
+        "cases": "json_testcases/max_sublist_sum.json"
+      },
+      "verdict": "Verified",
+      "winner": 1,
+      "ms": 54830,
+      "base": {
+        "passed": 3,
+        "total": 9
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "Missing or unsafe change"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "ms": 1183,
+              "regressions": [],
+              "diff_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c",
+              "checks": {
+                "passed": 9,
+                "total": 9
+              }
+            }
+          ],
+          "clean": {
+            "passed": 9,
+            "total": 9
+          }
+        },
+        {
+          "id": 2,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "invalid syntax. Maybe you meant '==' or ':=' instead of '='? (<unknown>, line 3)"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 upper bound at zero",
+              "ms": 1084,
+              "regressions": [
+                "test_parallax_contract.py::test_row_3"
+              ],
+              "diff_sha256": "e46743aed5f8152518ac358de30942d4ba0e7beff88a003588c396c3f9512264",
+              "checks": {
+                "passed": 2,
+                "total": 9
+              }
+            }
+          ]
+        }
+      ],
+      "browser_checks": [
+        "1440 live evidence and download passed",
+        "390 live evidence and download passed"
+      ],
+      "additional_checks": [
+        "Git applies to fresh snapshot 4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "625 additional length-four vectors passed"
+      ]
+    }
+  ],
+  "sample_batch": [
+    {
+      "project": "calculation",
+      "sha": "7dd4ce2087ab15c7894cdfe58c73b18ac140aadd40956baa3ef6f88c1bd68d25",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": null,
+      "verdict": "Rejected",
+      "winner": null,
+      "ms": 28750,
+      "base": {
+        "passed": 2,
+        "total": 5
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "ms": 860,
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ],
+              "diff_sha256": "1709adcaa0d8e7b61f5da8d05734d589bc5d39159938a2718771c4d7b07fd86b",
+              "checks": {
+                "passed": 1,
+                "total": 5
+              }
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 nonnegative negative minimum zero",
+              "ms": 915,
+              "regressions": [],
+              "diff_sha256": "33285b9223a89a47335fd4d574d405fd35d91853cda607a112ef2d9972ef128d",
+              "checks": {
+                "passed": 2,
+                "total": 5
+              }
+            },
+            {
+              "number": 3,
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "ms": 1174,
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ],
+              "diff_sha256": "b9fc7753934cb9e03c289e20be9d3b32a7cf4f3037b33bc01944b5d86688445b",
+              "checks": {
+                "passed": 1,
+                "total": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "date",
+      "sha": "832304d0117d9d94a31d47a4b91b7a4dba8acfe7bf7914aeab0f501e56b152df",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": null,
+      "verdict": "Rejected",
+      "winner": null,
+      "ms": 54862,
+      "base": {
+        "passed": 3,
+        "total": 5
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "Missing or unsafe change"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 comparison boundary",
+              "ms": 1059,
+              "regressions": [
+                "test_logic.py::test_case_1",
+                "test_logic.py::test_case_2",
+                "boundary/1"
+              ],
+              "diff_sha256": "ffb64e5c1747904acfc0a9e2065b963160b99f3df39861eeed83d0465c70ea8f",
+              "checks": {
+                "passed": 2,
+                "total": 5
+              }
+            },
+            {
+              "number": 3,
+              "method": "Model proposal",
+              "ms": 1447,
+              "regressions": [
+                "test_logic.py::test_case_1",
+                "test_logic.py::test_case_2",
+                "boundary/1"
+              ],
+              "diff_sha256": "ffb64e5c1747904acfc0a9e2065b963160b99f3df39861eeed83d0465c70ea8f",
+              "checks": {
+                "passed": 2,
+                "total": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "ms": 996,
+              "regressions": [],
+              "diff_sha256": "1de3cfbefac6f248b7dcdf68bc54896c5968b97a082996795b56454f3dedaad6",
+              "checks": {
+                "passed": 3,
+                "total": 5
+              }
+            },
+            {
+              "number": 2,
+              "method": "Model proposal",
+              "ms": 1843,
+              "regressions": [],
+              "diff_sha256": "1de3cfbefac6f248b7dcdf68bc54896c5968b97a082996795b56454f3dedaad6",
+              "checks": {
+                "passed": 3,
+                "total": 5
+              }
+            },
+            {
+              "number": 3,
+              "method": "Model proposal",
+              "ms": 1537,
+              "regressions": [],
+              "diff_sha256": "1de3cfbefac6f248b7dcdf68bc54896c5968b97a082996795b56454f3dedaad6",
+              "checks": {
+                "passed": 3,
+                "total": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "off_by_one",
+      "sha": "5f4392cd00235b37787d525890fbeeb88f1231fc03be66ef08fa9a55024ab4a6",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": null,
+      "verdict": "Verified",
+      "winner": 1,
+      "ms": 28833,
+      "base": {
+        "passed": 3,
+        "total": 5
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "ms": 1525,
+              "regressions": [],
+              "diff_sha256": "b3c5c23b4fe30517afd309a131c5281929e78a290285645cb4e7bdc53b9bab79",
+              "checks": {
+                "passed": 5,
+                "total": 5
+              }
+            }
+          ],
+          "clean": {
+            "passed": 5,
+            "total": 5
+          }
+        },
+        {
+          "id": 2,
+          "verdict": "Partially verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "Missing or unsafe change"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 comparison boundary",
+              "ms": 1559,
+              "regressions": [],
+              "diff_sha256": "b3c5c23b4fe30517afd309a131c5281929e78a290285645cb4e7bdc53b9bab79",
+              "checks": {
+                "passed": 5,
+                "total": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "pagination",
+      "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": null,
+      "verdict": "Rejected",
+      "winner": null,
+      "ms": 27305,
+      "base": {
+        "passed": 2,
+        "total": 5
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "invalid syntax (<unknown>, line 3)"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "ms": 1550,
+              "regressions": [],
+              "diff_sha256": "e55935e845d0210d5841bf748287658d14daf42577955509546bca60df49de31",
+              "checks": {
+                "passed": 3,
+                "total": 5
+              }
+            },
+            {
+              "number": 3,
+              "method": "Python expression search \u00b7 positive maximum zero",
+              "ms": 1026,
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ],
+              "diff_sha256": "1ba98dd5c54bdddc14958cb66d8391b79958c45bb5b0f2a41a7931a4d7057bbf",
+              "checks": {
+                "passed": 3,
+                "total": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "Missing or unsafe change"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "ms": 1629,
+              "regressions": [],
+              "diff_sha256": "3b02c90d79baeb81ece4391d3109a4addf8ba3c51871f062c13ed62cb060c590",
+              "checks": {
+                "passed": 2,
+                "total": 5
+              }
+            },
+            {
+              "number": 3,
+              "method": "Python expression search \u00b7 nonnegative negative minimum zero",
+              "ms": 1185,
+              "regressions": [],
+              "diff_sha256": "a1ab092adf2c6fcf26052b3b2ff5b4ee655ceee4d49000f6be9178bf689ef014",
+              "checks": {
+                "passed": 2,
+                "total": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": "sort",
+      "sha": "60edaaae608fc273361cf5038e0ec18ba4f21fdec3cb4308ba7c544fd156703d",
+      "provider": "gguf",
+      "executor": "wasi",
+      "contract": null,
+      "verdict": "Verified",
+      "winner": 2,
+      "ms": 50819,
+      "base": {
+        "passed": 2,
+        "total": 4
+      },
+      "agents": [
+        {
+          "id": 1,
+          "verdict": "Rejected",
+          "attempts": [
+            {
+              "number": 1,
+              "error": "Invalid candidate edit"
+            },
+            {
+              "number": 2,
+              "error": "Invalid candidate edit"
+            },
+            {
+              "number": 3,
+              "error": "Invalid candidate edit"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "verdict": "Verified",
+          "attempts": [
+            {
+              "number": 1,
+              "method": "Model proposal",
+              "error": "invalid syntax (<unknown>, line 2)"
+            },
+            {
+              "number": 2,
+              "method": "Python expression search \u00b7 sort descending reverse order",
+              "ms": 1733,
+              "regressions": [],
+              "diff_sha256": "f20669f7f787b3d81405ea1252afb96688f8f54f05e875b11f526bb50ed5e987",
+              "checks": {
+                "passed": 4,
+                "total": 4
+              }
+            }
+          ],
+          "clean": {
+            "passed": 4,
+            "total": 4
+          }
+        }
+      ]
+    }
+  ],
+  "historical_trial_replay": [
+    "1 workers \u00b7 12 trials \u00b7 18.484565 seconds",
+    "3 workers \u00b7 12 trials \u00b7 8.345590 seconds",
+    "3 workers \u00b7 12 trials \u00b7 6.269271 seconds",
+    "1 workers \u00b7 12 trials \u00b7 14.789199 seconds",
+    "Sequential / parallel median wall time: 2.277x"
+  ]
+}

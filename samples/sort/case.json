@@ -1,0 +1,23 @@
+{
+  "bug": "Rank scores from highest to lowest, keeping duplicates.",
+  "boundaries": [
+    {
+      "file": "logic.py",
+      "function": "rank",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          -1
+        ]
+      ],
+      "expected": [
+        3,
+        3,
+        1,
+        -1
+      ]
+    }
+  ]
+}

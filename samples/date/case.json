@@ -1,0 +1,21 @@
+{
+  "bug": "Use Gregorian leap years including century exceptions.",
+  "boundaries": [
+    {
+      "file": "logic.py",
+      "function": "leap",
+      "args": [
+        2000
+      ],
+      "expected": true
+    },
+    {
+      "file": "logic.py",
+      "function": "leap",
+      "args": [
+        2100
+      ],
+      "expected": false
+    }
+  ]
+}

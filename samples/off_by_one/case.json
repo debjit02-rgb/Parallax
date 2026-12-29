@@ -1,0 +1,23 @@
+{
+  "bug": "Only values strictly below the upper limit belong in the interval.",
+  "boundaries": [
+    {
+      "file": "logic.py",
+      "function": "contains",
+      "args": [
+        0,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "file": "logic.py",
+      "function": "contains",
+      "args": [
+        -2,
+        -1
+      ],
+      "expected": true
+    }
+  ]
+}

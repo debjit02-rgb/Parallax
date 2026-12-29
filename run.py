@@ -1,7 +1,10 @@
 import argparse, json, pathlib
 from engine import investigate,ROOT
 def render(data):
-    return (ROOT/'dashboard.html').read_text().replace('/*REPORT*/null',json.dumps(data).replace('<',r'\u003c'))
+    ui=ROOT/'docs/ui'
+    style=(ui/'style.css').read_text().split('/* core */')[-1]
+    template=(ROOT/'dashboard.html').read_text().replace('/*STYLE*/',style)
+    return template.replace('/*COMPONENTS*/',(ui/'components.js').read_text()).replace('/*REPORT*/null',json.dumps(data).replace('<',r'\u003c'))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--run',type=int)

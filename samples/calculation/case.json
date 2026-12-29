@@ -1,0 +1,25 @@
+{
+  "bug": "Discount is a percentage of the entire subtotal, not a flat amount.",
+  "boundaries": [
+    {
+      "file": "logic.py",
+      "function": "total",
+      "args": [
+        12,
+        5,
+        100
+      ],
+      "expected": 0
+    },
+    {
+      "file": "logic.py",
+      "function": "total",
+      "args": [
+        10,
+        5,
+        50
+      ],
+      "expected": 25
+    }
+  ]
+}

@@ -1,5 +1,96 @@
 # Parallax
 
+Studio investigates small, authorized GitHub repositories. The QR expiration report remains a separate, reproducible demo. The static site shows recorded evidence only.
+
+## Start the private dashboard
+
+From the project directory with Python 3.10+ run these commands.
+
+    python3 -m unittest -v
+    python3 studio.py
+
+Open http://127.0.0.1:8765/#studio using the numeric host. Use **Run QR demo locally** for a fresh, offline preset run, or **New investigation** for a sample or GitHub project. Stop with Ctrl+C. Keep this development server on loopback.
+
+### Run an investigation
+
+1. Use the existing Python environment with the wasmtime binding installed. Set WASI_HOME to the absolute directory containing your trusted CPython python.wasm and matching lib/ directory. This runtime is external to the project. No direct host fallback exists.
+2. Start the existing Ollama service. Defaults are http://127.0.0.1:11434 and qwen2.5:7b-instruct. OLLAMA_URL and OLLAMA_MODEL override them. Check your environment before starting Studio.
+
+       python3 -c "import wasmtime, os, pathlib; p=pathlib.Path(os.environ['WASI_HOME']); assert (p/'python.wasm').is_file() and (p/'lib').is_dir()"
+       ollama list
+
+3. Select a sample or enter an HTTPS github.com/owner/repository URL, branch or commit, and a specific failing case. Only submit code you are authorized to share with the selected executor and model. Private repositories require a read-only GITHUB_TOKEN and a comma-separated GITHUB_ALLOWLIST of owner/repo names. Hosted Studio requires an allowlist for all GitHub requests.
+4. For Python, supply independent boundary cases as a JSON array. For example, for a function in src/units.py use the following shape.
+
+       [{"file":"src/units.py","function":"stock","args":[-3],"expected":0}]
+
+5. Inspect the baseline, attempts, regressions and clean rerun. Only a verified last attempt offers a patch download. Review the diff and use git apply --check against the recorded revision. Retry opens the form again, pinned to the recorded commit when available. Replay reads saved events and runs no code.
+
+### Optional local runtimes
+
+The existing WASI_HOME and Ollama settings remain the defaults. For a separate packaged CPython sandbox, use Python 3.11 or newer. The first sandbox start compiles WebAssembly and can take several minutes. Keep its cache on private local storage.
+
+    python3 -m venv .venv-parallax
+    source .venv-parallax/bin/activate
+    python3 -m pip install -r requirements-wasi.txt
+    export WASI_RUNTIME=package
+    python3 -m unittest -v
+    python3 studio.py
+
+The packaged runtime grants read-only access to a temporary snapshot. It has a 25-second guest deadline, memory and output limits and no host execution fallback. The separate parent timeout includes compilation time. The external WASI_HOME runner remains available by unsetting WASI_RUNTIME.
+
+For optional GGUF inference, install Node 24 and a trusted local instruct model compatible with node-llama-cpp. Install the binding in the project directory. The commands below affect only your current shell and local dependencies. Model weights are excluded from this repository.
+
+    npm install --no-save --no-package-lock --ignore-scripts node-llama-cpp@3.22.5
+    export MODEL_PROVIDER=gguf
+    export GGUF_PATH="/absolute/path/to/your-model.gguf"
+    python3 studio.py
+
+This mode requires a compatible prebuilt CPU binding. Each model request uses a separate process. For Python, an unsuccessful model edit can lead to bounded expression search on retry. The search ranks substitutions using terms from the bug and hypothesis. The attempt panel states which mechanism proposed each patch. Both paths use the same test and verification rules.
+
+### Focused GitHub checks
+
+**Test scope** defaults to the discovered suite. For a standalone Python module with checked-in test data, choose **One Python function**. Enter the module path, symbol and JSONL path. Each nonblank line must contain an argument array and its expected return value, for example [[3, 5], 8]. Maximum 200 rows. Only the chosen module and generated tests from those rows enter the sandbox. Other files, dependencies and repository tests are excluded. Supply additional independent cases for the same function. Treat recommendations as scoped to the exercised inputs.
+
+### Live integration check
+
+From a development environment configured with a local model and WASI, install Playwright and its Chromium browser. Keep model and runtime environment variables in the same terminal.
+
+    python3 -m pip install playwright
+    python3 -m playwright install chromium
+    python3 browser_check.py
+    python3 live_check.py
+
+The second script starts a disposable Studio instance, fetches the pinned public MIT-licensed [QuixBugs module](https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/max_sublist_sum.py) and its JSON cases, runs real local inference and WASI execution, and checks the UI and patch downloads at two widths. It rejects hosted inference and strips cloud credentials from its process. A new model run can fail. If a patch wins, it checks the download on another copy, then tests every length-four vector over the integers from −2 to 2 against an exhaustive sublist oracle. It never applies the patch to this working tree.
+
+### Scope and evidence
+
+- Python uses standard library unittest and synchronous zero-argument test functions. No installation, builds, pytest fixtures, services or project-specific commands. Python tests take precedence in mixed repositories. The loader filters files and rejects oversized snapshots, so this is a subset of the repository.
+- The optional Sprite adapter also supports built-in node:test suites on a preinstalled Node runtime. TypeScript requires native type stripping and compatible syntax. JS/TS results are partial at best. No npm install or Python boundary calls on Node.
+- The model proposes up to five hypotheses and one-line edits with up to three attempts each. Only reproduced original failures proceed. Checks must preserve names and order. Passing candidates are ranked by diff length and reapplied on a fresh snapshot. Verification also requires an original passing check and independent boundary cases. Passing tests are evidence for the selected inputs. The runner cannot attest that hostile code reported truthful results.
+- DATA_DIR defaults to .parallax. Protect this folder like the source itself. SQLite stores prompts supplied by users, source excerpts in diffs, test failures and events. Studio lists the last 100 owner-scoped investigations and keeps 50 QR runs in memory. On restart interrupted jobs become failed and require manual retry. Cancellation is cooperative during provider I/O. One server process per database.
+- MAX_JOBS defaults to 2, CONCURRENCY to 3, JOB_SECONDS to 900 and MAX_SPRITES to 8 per investigation. Each baseline, attempt and clean rerun consumes a separate Sprite. Budget exhaustion can prevent verification. No provider dollar limit is enforced by this app.
+- Hosted inference requires MODEL_PROVIDER=hosted, MODEL_URL (HTTPS), MODEL_NAME, MODEL_KEY, ENABLE_HOSTED=yes and explicit per-run consent. It sends selected source and test context to the configured provider. ENABLE_FLY=yes and consent enable disposable Sprites. Keep both disabled until authorized. If a cleanup warning appears, reconcile the exact names under DATA_DIR/leases with your Fly organization before further runs. Never delete unrelated Sprites.
+
+### Validation
+
+    python3 -m unittest -v
+    python3 compare.py --qr
+    python3 benchmark.py
+    python3 compare.py
+
+The first comparison only runs the trusted QR presets. The last two commands require the local sandbox. The benchmark appends an Ollama batch to bench-results.jsonl or writes local GGUF runs separately to bench-gguf.jsonl. Use python3 compare.py --results bench-gguf.jsonl for those trials. The comparison replays the latest ordered batch of executed patches in WASI, checks test names and outcomes, and times worker pools of 1, 3, 3 and 1. It excludes planning, inference, GitHub, baseline and final verification. Historical JSONL is ignored by Git.
+
+Optional browser check with Playwright and Chromium installed in a development environment.
+
+    python3 browser_check.py
+
+The check uses a temporary SQLite database and report directory. It exercises a real QR run, saved evidence when available, invalid input, a missing runtime and controlled cancellation. Set CHROMIUM_PATH only to override Playwright's installed browser.
+
+See [architecture and deployment](OPERATIONS.md) for configuration. See [engineering log](PROGRESS.md) for measured results and gaps.
+
+## QR demo and legacy CLI
+
 [Open the interactive report](https://debjit02-rgb.github.io/Parallax/) · [See the failing build](https://github.com/debjit02-rgb/Parallax/actions/runs/52571916669) · [Run the tests](https://github.com/debjit02-rgb/Parallax/actions/workflows/tests.yml)
 
 A student scans a 60-second QR pass exactly 60 seconds after it was issued. Should it work? The specification says no. The original function says yes.
@@ -10,17 +101,11 @@ Parallax investigates that discrepancy. A local model proposes three changes fro
 
 Select a candidate and toggle **Failures only**. Move the age slider between 59.5 and 60.0 seconds to compare the original and proposed behavior. The slider is a browser simulation of a fixed 60-second pass. The test table shows the recorded Python results. The public page cannot launch paid compute or write to your repositories.
 
-## Start the private dashboard
-
-Run `python3 studio.py` from the project directory and open http://127.0.0.1:8765. Choose **Offline presets**, **GitHub + Qwen** or **Fly + Qwen**. Only the last mode uses cloud compute. Select **Investigate** to refresh the report. Studio accepts one run at a time, binds to loopback and keeps the previous report on failure. Stop it with Ctrl+C. Do not expose this server to the public internet.
-
 ## Run offline
 
 Python 3.10+ is enough for the preset run.
 
 ```sh
-git clone https://github.com/debjit02-rgb/Parallax.git
-cd Parallax
 python3 -m unittest -v
 python3 run.py
 open report.html
@@ -60,7 +145,7 @@ python3 run.py --run 52571916669 --ai --fly
 
 Use --local-source alongside --fly to use gh on the host while keeping cloud execution. This mode does not exercise the Fly connector. The footer identifies which path produced the report.
 
-## Architecture and limits
+## QR architecture and limits
 
 1. The host dispatches a read-only incident check to parallax-control. The custom Fly connector routes three public GitHub reads through its gateway and pins the API version. Source outside the single reviewed fixture is rejected.
 2. The controller reproduces the baseline. Qwen runs on the developer's machine through Ollama. Its JSON must identify three distinct alternatives from six allowed expressions.
@@ -69,3 +154,12 @@ Use --local-source alongside --fly to use gh on the host while keeping cloud exe
 5. The CLI writes a self-contained report. Keep previous runs by passing --out with a new filename.
 
 This is a focused demonstration of a QR boundary regression. It does not execute arbitrary repository code, monitor all builds, or prove a patch correct beyond the checks shown. The original failing function is retained for repeatable investigations.
+
+
+## Frontend development
+
+The static site in docs/ runs directly with HTML, CSS and JavaScript. No package install or build is needed. Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` to test the public demo separately. The replay uses the recorded cloud results in docs/ui/demo.js and illustrative timing. It never starts a worker.
+
+Studio serves the same UI on loopback, injects its form token and accepts the original form POST on /start. A JSON Accept header requests a run identifier. QR runs poll /state. Repository investigations use /events/<id> for live evidence. The CLI embeds the shared report components and styles in standalone files. Geist and Geist Mono are served locally under their included SIL Open Font Licenses.
+
+Measured local runs and known limitations are recorded in [PROGRESS.md](PROGRESS.md) and [validation.json](validation.json).

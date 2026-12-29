@@ -3,3 +3,15 @@ report.html
 .env*
 .DS_Store
 *.patch
+!.env.example
+.parallax/
+*.sqlite*
+.venv/
+bench-results.jsonl
+/runtime/
+
+/node_modules/
+*.gguf
+bench-gguf.jsonl
+
+/.venv-parallax/

@@ -32,7 +32,8 @@ def decide(rows):
     ok=[r['id'] for r in rows if len(r['passed'])==len(CASES) and all(r['passed'])]
     return ok[0] if len(ok)==1 else None
 
-def investigate(run=None,ai=False,fly=False,local_source=False):
+def investigate(run=None,ai=False,fly=False,local_source=False,notify=lambda message: None):
+    notify("Checking GitHub incident" if run else "Checking local fixture")
     if fly and not run: raise ValueError('Sprite mode requires an Actions run')
     if run:
         meta=remote('parallax-control',(ROOT/'incident.py').read_text(),str(run)) if fly and not local_source else incident.fetch(run)
@@ -40,13 +41,21 @@ def investigate(run=None,ai=False,fly=False,local_source=False):
         if (ROOT/'attendance.py').read_text()!=incident.SOURCE: raise ValueError('Unsupported fixture')
         meta={'repo':'Local fixture'}
     control='parallax-control' if fly else None
+    notify("Running baseline checks")
     base=evaluate('baseline',control)
     failures=[c[0] for c,b in zip(CASES,base['passed']) if not b]
     if failures!=['At expiry','Zero lifetime']: raise ValueError('Failure did not reproduce')
+    notify("Baseline failed at expiry and zero lifetime")
+    notify("Requesting Qwen hypotheses" if ai else "Loading preset hypotheses")
     items=planner.propose(failures) if ai else [dict(id=k,reason='Preset experiment') for k in ('early','exclusive','round')]
+    notify("Testing three candidates in parallel")
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         jobs=[pool.submit(evaluate,p['id'],f'parallax-{i}' if fly else None) for i,p in enumerate(items,1)]
+        for job in concurrent.futures.as_completed(jobs):
+            row=job.result()
+            notify(f"{row['id']} · {row['score']}/{len(CASES)} passed")
         rows=[dict(j.result(),reason=p['reason']) for j,p in zip(jobs,items)]
+    notify("Comparing evidence")
     review=decide(rows)
     if fly:
         code='import json\nCASES='+repr(CASES)+'\n'+__import__('inspect').getsource(decide)+'\nprint(json.dumps(decide('+repr(rows)+')))'

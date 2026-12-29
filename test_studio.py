@@ -12,6 +12,7 @@ class StudioTest(unittest.TestCase):
                 return urllib.request.urlopen(urllib.request.Request(url+'/start',body,{'Origin':url})).read()
             with self.assertRaises(urllib.error.HTTPError) as error:post('wrong')
             self.assertEqual(error.exception.code,403)
+            error.exception.close()
             token=re.search('name="token" value="([^"]+)"',urllib.request.urlopen(url).read().decode())[1]
             with patch.object(type(studio.ROOT),'write_bytes'):
                 post(token)
