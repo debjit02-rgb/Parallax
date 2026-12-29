@@ -10,6 +10,10 @@ Parallax investigates that discrepancy. A local model proposes three changes fro
 
 Select a candidate and toggle **Failures only**. Move the age slider between 59.5 and 60.0 seconds to compare the original and proposed behavior. The slider is a browser simulation of a fixed 60-second pass. The test table shows the recorded Python results. The public page cannot launch paid compute or write to your repositories.
 
+## Start the private dashboard
+
+Run `python3 studio.py` from the project directory and open http://127.0.0.1:8765. Choose **Offline presets**, **GitHub + Qwen** or **Fly + Qwen**. Only the last mode uses cloud compute. Select **Investigate** to refresh the report. Studio accepts one run at a time, binds to loopback and keeps the previous report on failure. Stop it with Ctrl+C. Do not expose this server to the public internet.
+
 ## Run offline
 
 Python 3.10+ is enough for the preset run.
