@@ -28,7 +28,12 @@ for path in TESTS:
         for n,f in sorted(vars(mod).items()):
             if n.startswith('test_') and inspect.isfunction(f):
                 try:
-                    if inspect.iscoroutinefunction(f):raise ValueError('Async tests unsupported')
+                    if (inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f)
+                            or inspect.isasyncgenfunction(f) or any(
+                                p.default is inspect.Parameter.empty and p.kind not in
+                                (p.VAR_POSITIONAL,p.VAR_KEYWORD) for p in inspect.signature(f).parameters.values())):
+                        record(path+'::collection/'+n,False,'Unsupported test signature or fixture')
+                        continue
                     f()
                     record(path+'::'+n,True)
                 except Exception:record(path+'::'+n,False,traceback.format_exc())

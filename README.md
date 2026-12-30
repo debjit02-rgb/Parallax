@@ -2,6 +2,10 @@
 
 Studio investigates small, authorized GitHub repositories. The QR expiration report remains a separate, reproducible demo. The static site shows recorded evidence only.
 
+## Private Fly demo and evidence
+
+[Open the private Studio](https://studio--parallax-control--default--debjit-modak.sprites.app/#studio) with an authorized Fly administrator account. The public QR demo remains available without login. The private deployment runs on a single controller Sprite, with a local GGUF model, the parallax-public connector and isolated WASI tests. The separate distributed mode runs tests on three existing Sprites, with local inference in the orchestration process. See [cloud evidence](cloud-validation.json) and [operations](OPERATIONS.md).
+
 ## Start the private dashboard
 
 From the project directory with Python 3.10+ run these commands.
@@ -67,9 +71,9 @@ The second script starts a disposable Studio instance, fetches the pinned public
 
 - Python uses standard library unittest and synchronous zero-argument test functions. No installation, builds, pytest fixtures, services or project-specific commands. Python tests take precedence in mixed repositories. The loader filters files and rejects oversized snapshots, so this is a subset of the repository.
 - The optional Sprite adapter also supports built-in node:test suites on a preinstalled Node runtime. TypeScript requires native type stripping and compatible syntax. JS/TS results are partial at best. No npm install or Python boundary calls on Node.
-- The model proposes up to five hypotheses and one-line edits with up to three attempts each. Only reproduced original failures proceed. Checks must preserve names and order. Passing candidates are ranked by diff length and reapplied on a fresh snapshot. Verification also requires an original passing check and independent boundary cases. Passing tests are evidence for the selected inputs. The runner cannot attest that hostile code reported truthful results.
+- The model proposes up to five hypotheses with up to three attempts each. GGUF uses single-line repairs. Set MULTI_EDIT=yes for Ollama or hosted inference to propose up to four line replacements in one atomic patch. Each edit must match one unique original line in an allowed file. Only reproduced original failures proceed. Checks must preserve names and order. Passing candidates are ranked by diff length and reapplied on a fresh snapshot. Verification also requires an original passing check and independent boundary cases. Passing tests are evidence for the selected inputs. The runner cannot attest that hostile code reported truthful results.
 - DATA_DIR defaults to .parallax. Protect this folder like the source itself. SQLite stores prompts supplied by users, source excerpts in diffs, test failures and events. Studio lists the last 100 owner-scoped investigations and keeps 50 QR runs in memory. On restart interrupted jobs become failed and require manual retry. Cancellation is cooperative during provider I/O. One server process per database.
-- MAX_JOBS defaults to 2, CONCURRENCY to 3, JOB_SECONDS to 900 and MAX_SPRITES to 8 per investigation. Each baseline, attempt and clean rerun consumes a separate Sprite. Budget exhaustion can prevent verification. No provider dollar limit is enforced by this app.
+- MAX_JOBS defaults to 2, CONCURRENCY to 3, JOB_SECONDS to 900 and MAX_SPRITES to 8 per investigation. Disposable mode uses a separate Sprite for each baseline, attempted execution and clean rerun. The optional QR worker pool reuses existing machines with fresh WASI snapshots. Budget exhaustion can prevent verification. No provider dollar limit is enforced by this app.
 - Hosted inference requires MODEL_PROVIDER=hosted, MODEL_URL (HTTPS), MODEL_NAME, MODEL_KEY, ENABLE_HOSTED=yes and explicit per-run consent. It sends selected source and test context to the configured provider. ENABLE_FLY=yes and consent enable disposable Sprites. Keep both disabled until authorized. If a cleanup warning appears, reconcile the exact names under DATA_DIR/leases with your Fly organization before further runs. Never delete unrelated Sprites.
 
 ### Validation
@@ -88,6 +92,14 @@ Optional browser check with Playwright and Chromium installed in a development e
 The check uses a temporary SQLite database and report directory. It exercises a real QR run, saved evidence when available, invalid input, a missing runtime and controlled cancellation. Set CHROMIUM_PATH only to override Playwright's installed browser.
 
 See [architecture and deployment](OPERATIONS.md) for configuration. See [engineering log](PROGRESS.md) for measured results and gaps.
+
+### Additional local evaluation
+
+With the local model and WASI configured, choose fresh output paths. The evaluation reads five standalone QuixBugs modules and their JSONL data at one pinned revision. It never imports repository code on the host. The independent checker uses separate reference calculations for GCD and maximum sublist sum if a winner exists. The paired measurement repeats a full investigation with one, two, two and one worker. Model outputs, trial counts and host load can vary.
+
+    python3 evaluate.py --output .parallax/external.jsonl
+    python3 verify_external.py .parallax/external.jsonl
+    python3 evaluate.py --paired pagination --output .parallax/paired.jsonl
 
 ## QR demo and legacy CLI
 

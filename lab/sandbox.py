@@ -10,12 +10,14 @@ class Job:
         self.deadline=time.monotonic()+min(1800,int(os.getenv('JOB_SECONDS','900')))
         self.lock=threading.Lock()
         self.spawns=0
+        self.workers=[]
+        self.verifying=False
         self.publish=lambda update:None
     def check(self):
         if self.cancel.is_set():raise Cancelled('Cancelled')
         if time.monotonic()>self.deadline:raise TimeoutError('Job timed out')
 
-def process(args,data,timeout,job,env):
+def process(args,data,timeout,job,env,limit=300000):
     end=time.monotonic()+timeout
     with tempfile.TemporaryFile() as inp,selectors.DefaultSelector() as sel:
         inp.write(data.encode());inp.seek(0)
@@ -30,7 +32,7 @@ def process(args,data,timeout,job,env):
                     chunk=os.read(p.stdout.fileno(),65536)
                     if not chunk:break
                     out.extend(chunk)
-                    if len(out)>300000:raise ValueError('Worker output limit reached')
+                    if len(out)>limit:raise ValueError('Worker output limit reached')
             if p.wait(timeout=2):raise RuntimeError('Worker or CLI failed: '+scrub(out.decode(errors='replace')[-350:]))
             return out.decode(errors='replace')
         finally:
@@ -71,13 +73,16 @@ def wasi(files,guards,job):
 def fly(files,guards,job):
     if os.getenv('ENABLE_FLY')!='yes':raise ValueError('Fly spending is disabled')
     with job.lock:
-        if job.spawns>=int(os.getenv('MAX_SPRITES','8')):raise ValueError('Sprite budget exhausted')
+        if job.spawns>=int(os.getenv('MAX_SPRITES','8')) - int(not job.verifying):raise ValueError('Sprite budget exhausted')
         job.spawns+=1
     job.check()
+    if os.getenv('FLY_WORKER_POOL')=='qr':
+        from . import pool
+        return pool.execute(files,guards,job)
     script=remote_script(files,guards)
     name='px-job-'+secrets.token_hex(10)
     cli=os.getenv('FLYCTL','flyctl')
-    env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','FLY_CONFIG_DIR','SPRITE_TOKEN','FLY_API_TOKEN')}
+    env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','FLY_CONFIG_DIR','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','SSL_CERT_FILE','SPRITE_TOKEN','FLY_API_TOKEN')}
     org=os.getenv('FLY_ORG','')
     if org and not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9-]{0,99}',org):
         raise ValueError('Invalid Fly organization')
@@ -98,6 +103,8 @@ def fly(files,guards,job):
         # Only destroy a Sprite after successful acknowledgement of our own create.
         logging.warning('Creation unconfirmed. Inspect lease %s',name)
         raise
+    evidence=dict(name=name,created=time.time(),destroyed=False)
+    with job.lock:job.workers.append(evidence)
     try:
         policy={'rules':[{'domain':'*','action':'deny'}]}
         endpoint='/v1/sprites/'+name+'/policy/network'
@@ -105,11 +112,19 @@ def fly(files,guards,job):
         if json.loads(call(['api',endpoint])).get('rules')!=policy['rules']:
             raise RuntimeError('Sprite network policy was not confirmed')
         job.check()
-        return results(call(['exec','-s',name,'--stdin','--no-port-forward','--timeout','45s','--','python3','-I','-'],script))
+        evidence['start']=time.time()
+        options=['--timeout','45s']
+        command=['python3','-I','-']
+        if os.getenv('FLY_HTTP_POST')=='yes':
+            options=['--http-post']
+            command=['timeout','-k','2s','45s',*command]
+        return results(call(['exec','-s',name,'--stdin','--no-port-forward',*options,'--',*command],script))
     finally:
+        evidence['end']=time.time()
         for attempt in range(2):
             try:
-                call(['destroy',name,'--yes'],cleanup=True)
+                call(['destroy',name,'--yes','--wait'],cleanup=True)
+                evidence['destroyed']=True
                 lease.unlink(missing_ok=True)
                 break
             except Exception as exc:

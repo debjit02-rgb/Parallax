@@ -26,7 +26,7 @@ def validate(data):
         _,case=engine.sample(req['sample'])
         req.update(repo='Example / '+req['sample'],bug=case['bug'],ref='local')
     else:
-        source.validate(req['repo'],req['ref'])
+        source.authorize(req['repo'],req['ref'])
         if not 3<=len(req['bug'].strip())<=1800:raise ValueError('Provide a bug description or failing test')
     if not isinstance(req.get('boundaries',[]),list) or len(req.get('boundaries',[]))>15:raise ValueError('Up to 15 boundary cases')
     for c in req.get('boundaries',[]):
@@ -78,6 +78,9 @@ class Store:
             return True
     def start(self,owner,req):
         with self.lock:
+            cap=int(os.getenv('MAX_TOTAL_JOBS','0'))
+            if cap and self.db.execute('select count(*) from runs').fetchone()[0]>=cap:
+                raise RuntimeError('Studio job budget exhausted')
             now=time.monotonic()
             recent=[t for t in self.rates.get(owner,[]) if now-t<60]
             if len(recent)>=6 or len(self.jobs)>=int(os.getenv('MAX_JOBS','2')):raise RuntimeError('Rate or active job limit reached')

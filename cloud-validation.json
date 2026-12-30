@@ -1,0 +1,845 @@
+{
+  "date": "2026-12-30",
+  "scope": "QuixBugs python_programs/max_sublist_sum.py only, six checked-in JSON rows and three independent cases. No full repository suite.",
+  "connector": "parallax-public",
+  "repository": "https://github.com/jkoppel/QuixBugs",
+  "distributed": {
+    "inference": "Local Qwen2.5-Coder 1.5B Q4_K_M",
+    "execution": "Existing three Sprite pool, CPython WASI per trial. Worker timestamps are guest wall clocks. All six temporary directories removed.",
+    "workers": [
+      {
+        "name": "parallax-3",
+        "start": 1798597956.036239,
+        "end": 1798597963.1121778,
+        "sandbox_removed": true,
+        "phase": "trial"
+      },
+      {
+        "name": "parallax-2",
+        "start": 1798598028.7884054,
+        "end": 1798598035.9180474,
+        "sandbox_removed": true,
+        "phase": "trial"
+      },
+      {
+        "name": "parallax-1",
+        "start": 1798598028.5979612,
+        "end": 1798598035.5748873,
+        "sandbox_removed": true,
+        "phase": "trial"
+      },
+      {
+        "name": "parallax-2",
+        "start": 1798598048.7922866,
+        "end": 1798598049.8086414,
+        "sandbox_removed": true,
+        "phase": "trial"
+      },
+      {
+        "name": "parallax-3",
+        "start": 1798598049.671304,
+        "end": 1798598050.7425642,
+        "sandbox_removed": true,
+        "phase": "trial"
+      },
+      {
+        "name": "parallax-1",
+        "start": 1798598076.5300744,
+        "end": 1798598077.6502793,
+        "sandbox_removed": true,
+        "phase": "verification"
+      }
+    ],
+    "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+    "ms": 149945,
+    "verdict": "Verified",
+    "winner": 2,
+    "base": "4/9",
+    "agents": [
+      [
+        {
+          "method": "Model proposal",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        },
+        {
+          "method": "Python expression search \u00b7 minimum maximum",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        }
+      ],
+      [
+        {
+          "method": "Model proposal",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        },
+        {
+          "method": "Python expression search \u00b7 lower bound at zero",
+          "result": "9/9",
+          "regressions": []
+        }
+      ]
+    ],
+    "clean": "9/9",
+    "method": "Python expression search \u00b7 lower bound at zero",
+    "patch_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c"
+  },
+  "hosted": {
+    "inference": "Controller Qwen3 0.6B Q4_K_M compact",
+    "execution": "Single private controller Sprite, serial WASI",
+    "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+    "ms": 59716,
+    "verdict": "Verified",
+    "winner": 1,
+    "base": "4/9",
+    "agents": [
+      [
+        {
+          "method": "Model proposal",
+          "result": "not executed",
+          "regressions": []
+        },
+        {
+          "method": "Python expression search \u00b7 lower bound at zero",
+          "result": "9/9",
+          "regressions": []
+        }
+      ],
+      [
+        {
+          "method": "Model proposal",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        },
+        {
+          "method": "Python expression search \u00b7 minimum maximum",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        }
+      ]
+    ],
+    "clean": "9/9",
+    "method": "Python expression search \u00b7 lower bound at zero",
+    "patch_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c"
+  },
+  "additional_checks": {
+    "max_sublist_sum": 625,
+    "gcd": 624,
+    "environment": "Local WASI, generated oracle cases"
+  },
+  "usage": {
+    "start": "2026-12-30T02:26:00Z",
+    "end": "2026-12-30T02:36:00Z",
+    "partial": true,
+    "scope": "Fly reported usage over interval including setup and unrelated activity, not a per-job cost",
+    "cpu_seconds": {
+      "parallax-1": 92.445,
+      "parallax-2": 15.749,
+      "parallax-3": 16.563,
+      "parallax-control": 167.109
+    }
+  },
+  "development_trials": {
+    "scope": "Qwen2.5-Coder 1.5B and packaged WASI, during development before final retry improvements",
+    "trials": [
+      {
+        "project": "calculation",
+        "sha": "7dd4ce2087ab15c7894cdfe58c73b18ac140aadd40956baa3ef6f88c1bd68d25",
+        "ms": 32411,
+        "verdict": "Verified",
+        "winner": 2,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "2/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "1/5",
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "0/5",
+              "regressions": [
+                "test_logic.py::test_case_1",
+                "test_logic.py::test_case_2"
+              ]
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "5/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Model proposal",
+        "patch_sha256": "879581c1920f58d499c4dc469fbc50979b258dc4161c52ec4d8128b554b5aea4"
+      },
+      {
+        "project": "date",
+        "sha": "832304d0117d9d94a31d47a4b91b7a4dba8acfe7bf7914aeab0f501e56b152df",
+        "ms": 61227,
+        "verdict": "Rejected",
+        "winner": null,
+        "base": "3/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "3/5",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "3/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "2/5",
+              "regressions": [
+                "test_logic.py::test_case_1",
+                "test_logic.py::test_case_2",
+                "boundary/1"
+              ]
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ]
+        ]
+      },
+      {
+        "project": "off_by_one",
+        "sha": "5f4392cd00235b37787d525890fbeeb88f1231fc03be66ef08fa9a55024ab4a6",
+        "ms": 61834,
+        "verdict": "Verified",
+        "winner": 2,
+        "base": "3/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "5/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Model proposal",
+        "patch_sha256": "b3c5c23b4fe30517afd309a131c5281929e78a290285645cb4e7bdc53b9bab79"
+      },
+      {
+        "project": "pagination",
+        "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+        "ms": 37711,
+        "verdict": "Rejected",
+        "winner": null,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "3/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 upper bound at zero",
+              "result": "3/5",
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 upper bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ]
+        ]
+      },
+      {
+        "project": "sort",
+        "sha": "60edaaae608fc273361cf5038e0ec18ba4f21fdec3cb4308ba7c544fd156703d",
+        "ms": 62999,
+        "verdict": "Verified",
+        "winner": 1,
+        "base": "2/4",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "4/4",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "4/4",
+        "method": "Model proposal",
+        "patch_sha256": "f20669f7f787b3d81405ea1252afb96688f8f54f05e875b11f526bb50ed5e987"
+      },
+      {
+        "project": "max_sublist_sum",
+        "workers": 2,
+        "wall": 76.327,
+        "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "ms": 76327,
+        "verdict": "Verified",
+        "winner": 1,
+        "base": "4/9",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "0/9",
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/2",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "9/9",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "0/9",
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/2",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 minimum maximum",
+              "result": "0/9",
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/2",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "0/9",
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "boundary/2",
+                "boundary/3"
+              ]
+            }
+          ]
+        ],
+        "clean": "9/9",
+        "method": "Python expression search \u00b7 lower bound at zero",
+        "patch_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c"
+      },
+      {
+        "project": "gcd",
+        "workers": 2,
+        "wall": 93.62,
+        "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "ms": 93620,
+        "verdict": "Verified",
+        "winner": 1,
+        "base": "1/9",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "9/9",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "3/9",
+              "regressions": [
+                "test_parallax_contract.py::test_row_1"
+              ]
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "9/9",
+        "method": "Model proposal",
+        "patch_sha256": "5b1742dc5b24b6e1aa0d02b486d61f491ace8be0b89a3c5278e9d75025f55837"
+      },
+      {
+        "project": "lis",
+        "workers": 2,
+        "wall": 83.847,
+        "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "ms": 83847,
+        "verdict": "Rejected",
+        "winner": null,
+        "base": "11/15",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "11/15",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "1/15",
+              "regressions": [
+                "test_parallax_contract.py::test_row_2",
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_4",
+                "test_parallax_contract.py::test_row_5",
+                "test_parallax_contract.py::test_row_6",
+                "test_parallax_contract.py::test_row_7",
+                "test_parallax_contract.py::test_row_8",
+                "boundary/1",
+                "boundary/2",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "1/15",
+              "regressions": [
+                "test_parallax_contract.py::test_row_2",
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_4",
+                "test_parallax_contract.py::test_row_5",
+                "test_parallax_contract.py::test_row_6",
+                "test_parallax_contract.py::test_row_7",
+                "test_parallax_contract.py::test_row_8",
+                "boundary/1",
+                "boundary/2",
+                "boundary/3"
+              ]
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 minimum maximum",
+              "result": "7/15",
+              "regressions": [
+                "test_parallax_contract.py::test_row_3",
+                "test_parallax_contract.py::test_row_5",
+                "test_parallax_contract.py::test_row_7",
+                "boundary/1"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "10/15",
+              "regressions": [
+                "boundary/1"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "project": "powerset",
+        "workers": 2,
+        "wall": 127.09,
+        "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "ms": 127089,
+        "verdict": "Rejected",
+        "winner": null,
+        "base": "1/7",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "1/7",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "3/7",
+              "regressions": []
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "1/7",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 arithmetic operator",
+              "result": "1/7",
+              "regressions": []
+            }
+          ]
+        ]
+      },
+      {
+        "project": "is_valid_parenthesization",
+        "workers": 2,
+        "wall": 68.017,
+        "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+        "ms": 68016,
+        "verdict": "Rejected",
+        "winner": null,
+        "base": "4/6",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "2/6",
+              "regressions": [
+                "test_parallax_contract.py::test_row_1",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 comparison boundary",
+              "result": "3/6",
+              "regressions": [
+                "test_parallax_contract.py::test_row_1",
+                "test_parallax_contract.py::test_row_2",
+                "boundary/3"
+              ]
+            },
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "end_to_end": {
+    "scope": "Later pagination trials. Model output, attempted patches and concurrent load varied. Timing is observational.",
+    "trials": [
+      {
+        "project": "pagination",
+        "workers": 1,
+        "wall": 57.54,
+        "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+        "ms": 57540,
+        "verdict": "Verified",
+        "winner": 1,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "2/5",
+              "regressions": [
+                "test_logic.py::test_case_2"
+              ]
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "5/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "2/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "4/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Python expression search \u00b7 one based indexing offset",
+        "patch_sha256": "97cef1446bbd83e852709bba61ba67b701f0f8fdf68214bcb2fc5b202d8a4d39"
+      },
+      {
+        "project": "pagination",
+        "workers": 2,
+        "wall": 44.945,
+        "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+        "ms": 44944,
+        "verdict": "Verified",
+        "winner": 2,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "3/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "4/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "5/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Python expression search \u00b7 one based indexing offset",
+        "patch_sha256": "97cef1446bbd83e852709bba61ba67b701f0f8fdf68214bcb2fc5b202d8a4d39"
+      },
+      {
+        "project": "pagination",
+        "workers": 2,
+        "wall": 44.88,
+        "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+        "ms": 44880,
+        "verdict": "Verified",
+        "winner": 2,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "3/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "4/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "5/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Python expression search \u00b7 one based indexing offset",
+        "patch_sha256": "97cef1446bbd83e852709bba61ba67b701f0f8fdf68214bcb2fc5b202d8a4d39"
+      },
+      {
+        "project": "pagination",
+        "workers": 1,
+        "wall": 58.282,
+        "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+        "ms": 58282,
+        "verdict": "Verified",
+        "winner": 1,
+        "base": "2/5",
+        "agents": [
+          [
+            {
+              "method": "Model proposal",
+              "result": "2/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "5/5",
+              "regressions": []
+            }
+          ],
+          [
+            {
+              "method": "Model proposal",
+              "result": "not executed",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 one based indexing offset",
+              "result": "4/5",
+              "regressions": []
+            },
+            {
+              "method": "Python expression search \u00b7 lower bound at zero",
+              "result": "2/5",
+              "regressions": []
+            }
+          ]
+        ],
+        "clean": "5/5",
+        "method": "Python expression search \u00b7 one based indexing offset",
+        "patch_sha256": "97cef1446bbd83e852709bba61ba67b701f0f8fdf68214bcb2fc5b202d8a4d39"
+      }
+    ]
+  }
+}

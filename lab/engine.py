@@ -1,7 +1,7 @@
 """Evidence-driven orchestration. Repository source is data outside the sandbox."""
 import ast,concurrent.futures,difflib,os,re,time,hashlib,json
 from pathlib import Path
-from . import model,source,sandbox,mutations
+from . import model,source,sandbox,mutations,controller
 
 SAMPLES=Path(__file__).resolve().parents[1]/'samples'
 def sample(name):
@@ -50,6 +50,33 @@ def patch(files,allowed,edit):
     diff=''.join(difflib.unified_diff(files[name].splitlines(True),lines,'a/'+name,'b/'+name))
     return {**files,name:new},diff
 
+def candidate(files,allowed,proposal):
+    """Resolve each edit against original lines and build a single atomic patch."""
+    edits=proposal if isinstance(proposal,list) else [proposal]
+    if not 1<=len(edits)<=4:raise ValueError('Expected one to four edits')
+    updated=files.copy()
+    touched=set()
+    for edit in edits:
+        name=edit['file']
+        key=(name,edit['before'].strip())
+        if key in touched:raise ValueError('Overlapping replacements')
+        touched.add(key)
+        patch(files,allowed,edit)
+        updated,_=patch(updated,allowed,edit)
+    diffs={}
+    for name in sorted({k[0] for k in touched}):
+        if name.endswith('.py'):protect(files[name],updated[name])
+        diffs[name]=''.join(difflib.unified_diff(files[name].splitlines(True),
+            updated[name].splitlines(True),'a/'+name,'b/'+name))
+    return updated,diffs
+
+
+def reapply(files,trial):
+    changes=trial.get('changes') or {trial['file']:trial['diff']}
+    if ''.join(changes.values())!=trial['diff']:raise ValueError('Patch evidence mismatch')
+    return {**files,**{path:apply_diff(files[path],diff) for path,diff in changes.items()}}
+
+
 def summary(rows):
     return f"{sum(x['ok'] for x in rows)}/{len(rows)} passed"
 def details(rows):
@@ -66,7 +93,14 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
         sha=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
     else:
         contract=req.get('contract')
-        if contract:
+        if backend=='fly':
+            notify('Controller Sprite · parallax-public GitHub connector')
+            sha,files=controller.snapshot(req,job)
+        elif os.getenv('SPRITE_CONNECTOR')=='parallax-public':
+            notify('Controller Sprite · parallax-public GitHub connector')
+            payload=controller.dispatch(dict(op='snapshot',repo=req['repo'],ref=req['ref'],contract=contract),source)
+            sha,files=payload['sha'],payload['files']
+        elif contract:
             notify('Selected function only · '+contract['file']+' · '+contract['cases'])
             sha,files=source.github(req['repo'],req['ref'],contract)
         else:sha,files=source.github(req['repo'],req['ref'])
@@ -96,6 +130,10 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
     result=dict(sha=sha,contract=req.get('contract'),language=lang,provider=os.getenv('MODEL_PROVIDER','ollama'),executor=backend,base=base,agents=[],verdict='Inconclusive',winner=None)
     def finish():
         job.check()
+        if backend=='fly':
+            result['workers']=job.workers
+            if any(not (w.get('destroyed') or w.get('sandbox_removed')) for w in job.workers):
+                raise RuntimeError('Unconfirmed Sprite cleanup')
         result['ms']=round((time.monotonic()-start)*1000)
         notify(result['verdict'])
         return result
@@ -153,10 +191,15 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
                         raise
                 entry['method']=method
                 job.check()
-                changed,diff=patch(files,allowed,edit)
-                with job.lock:tried.add(diff)
-                entry.update(diff=diff,file=edit['file'])
-                log(f'Testing attempt {attempt+1} · {method} · '+edit['file'])
+                changed,changes=candidate(files,allowed,edit)
+                diff=''.join(changes.values())
+                if method=='Model proposal':
+                    with job.lock:
+                        if diff in tried:raise ValueError('Duplicate patch. Try a different approach.')
+                        tried.add(diff)
+                entry.update(diff=diff,file=next(iter(changes)))
+                if len(changes)>1:entry['changes']=changes
+                log(f'Testing attempt {attempt+1} · {method} · '+', '.join(changes))
                 started=time.monotonic()
                 rows=execute(changed)
                 entry['ms']=round((time.monotonic()-started)*1000)
@@ -181,13 +224,16 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(5,max(1,int(os.getenv('CONCURRENCY','3'))))) as pool:
         result['agents']=list(pool.map(agent,enumerate(ideas,1)))
     job.check()
+    if backend=='fly' and not req.get('sample'):
+        controller.review(job,base,result['agents'])
+        notify('Controller Sprite · matching evidence review')
+    job.verifying=True
     good=[a for a in result['agents'] if a['verdict']=='Partially verified']
     result['verdict']='Rejected' if any(a['verdict']=='Rejected' for a in result['agents']) else 'Execution failed'
     for a in sorted(good,key=lambda x:len(x['attempts'][-1]['diff'])):
         log=a['attempts'][-1]
         notify(f"Clean verification · agent {a['id']}")
-        updated=files.copy()
-        updated[log['file']]=apply_diff(files[log['file']],log['diff'])
+        updated=reapply(files,log)
         job.check()
         try:
             clean=execute(updated)
@@ -206,10 +252,25 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
     return finish()
 
 def apply_diff(original,diff):
-    hunk=diff.splitlines(True)[2:]
-    start=int(re.match(r'@@ -(\d+)',hunk[0])[1])-1
+    hunks=diff.splitlines(True)[2:]
     lines=original.splitlines(True)
-    before=[x[1:] for x in hunk[1:] if x[0]!='+']
-    after=[x[1:] for x in hunk[1:] if x[0]!='-']
-    if lines[start:start+len(before)]!=before:raise ValueError('Patch drift')
-    return ''.join(lines[:start]+after+lines[start+len(before):])
+    result=[]
+    cursor=0
+    while hunks:
+        match=re.fullmatch(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@\n',hunks.pop(0))
+        if not match:raise ValueError('Invalid patch header')
+        start=int(match[1])-1
+        before,after=[],[]
+        while hunks and not hunks[0].startswith('@@ '):
+            line=hunks.pop(0)
+            if line[0] not in ' +-':raise ValueError('Invalid patch line')
+            if line[0]!='+':before.append(line[1:])
+            if line[0]!='-':after.append(line[1:])
+        if (start<cursor or lines[start:start+len(before)]!=before
+            or len(before)!=int(match[2] or 1) or len(after)!=int(match[4] or 1)
+            or len(result)+start-cursor!=int(match[3])-1):
+            raise ValueError('Patch drift')
+        result.extend(lines[cursor:start]+after)
+        cursor=start+len(before)
+    if not cursor:raise ValueError('Empty patch')
+    return ''.join(result+lines[cursor:])

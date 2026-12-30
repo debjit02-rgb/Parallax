@@ -9,6 +9,7 @@
   MAX_JOBS = "1"
   CONCURRENCY = "2"
   JOB_SECONDS = "900"
+  MAX_TOTAL_JOBS = "12"
 
 [[mounts]]
   source = "parallax_data"

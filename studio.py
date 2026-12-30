@@ -50,6 +50,13 @@ def store():
         if STORE is None: STORE=service.Store(os.getenv('DATA_DIR','.parallax'))
         return STORE
 
+def private_sprite():
+    # Only for a loopback service behind the Fly admin-only Sprite proxy.
+    return (os.getenv('SPRITE_ADMIN_ONLY')=='yes' and
+            os.getenv('PUBLIC_HOST','').startswith('studio--parallax-control--') and
+            os.getenv('PUBLIC_HOST','').endswith('.sprites.app') and
+            not os.getenv('PARALLAX_USERS'))
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self,body,code=200,mime="text/html; charset=utf-8"):
         self.send_response(code)
@@ -65,6 +72,9 @@ class Handler(BaseHTTPRequestHandler):
         expected=os.environ.get('PUBLIC_HOST',f'127.0.0.1:{self.server.server_port}')
         if self.headers.get('Host')!=expected:
             self.send_error(403);return False
+        if self.hosted and private_sprite():
+            self.owner='sprite-admin'
+            return True
         if self.hosted or os.getenv('PARALLAX_USERS'):
             try:
                 scheme,encoded=self.headers.get('Authorization','').split(' ',1)
@@ -100,6 +110,10 @@ class Handler(BaseHTTPRequestHandler):
         provider=os.getenv('MODEL_PROVIDER','ollama')
         if provider not in ('hosted','ollama','gguf'):return self.send_error(503)
         page=(ROOT/'docs/index.html').read_text().replace('<body>',f'<body data-qr="{int(self.owner=="local" and not self.hosted)}" data-model="{provider}"><input type="hidden" name="token" value="{TOKEN}">')
+        if os.getenv('FLY_WORKER_POOL')=='qr':
+            page=page.replace('<body ', '<body data-pool="qr" ',1)
+        if private_sprite():
+            page=page.replace('<body ', '<body data-sprite="private" ',1)
         self.reply(page.encode())
     def do_POST(self):
         global status
@@ -146,10 +160,10 @@ if __name__=='__main__':
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
     logging.basicConfig(level=logging.INFO)
-    if os.getenv('PUBLIC_HOST') and not os.getenv('PARALLAX_USERS'):raise SystemExit('Configure PARALLAX_USERS')
+    if os.getenv('PUBLIC_HOST') and not os.getenv('PARALLAX_USERS') and not private_sprite():raise SystemExit('Configure PARALLAX_USERS')
     store()
     leases=sorted((store_dir.name for store_dir in (Path(os.getenv('DATA_DIR','.parallax'))/'leases').glob('px-job-*') if store_dir.is_file()))
     if leases:logging.warning('Review outstanding Sprite leases before enabling Fly: %s', ', '.join(leases))
-    with ThreadingHTTPServer(('0.0.0.0' if os.getenv('PUBLIC_HOST') else '127.0.0.1',port),Handler) as server:
+    with ThreadingHTTPServer(('0.0.0.0' if os.getenv('PUBLIC_HOST') and not private_sprite() else '127.0.0.1',port),Handler) as server:
         print(f'Parallax Studio at http://127.0.0.1:{port}',flush=True)
         server.serve_forever()

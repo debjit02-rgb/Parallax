@@ -8,6 +8,8 @@
 !dashboard.html
 !lab/
 !lab/*.py
+!lab/worker_setup.sh
+!lab/local_model.mjs
 !samples/
 !samples/**/*.py
 !samples/**/case.json

@@ -22,15 +22,19 @@ class Redirect(urllib.request.HTTPRedirectHandler):
         if not newurl.startswith('https://codeload.github.com/'):raise ValueError('Unexpected GitHub redirect')
         return urllib.request.Request(newurl)
 
-def github(repo,ref,contract=None):
-    if contract is not None:validate_contract(contract)
+def authorize(repo,ref):
     slug=validate(repo,ref)
     allowed={s.strip().lower() for s in os.getenv('GITHUB_ALLOWLIST','').split(',') if s.strip()}
     if os.getenv('PUBLIC_HOST') and slug.lower() not in allowed:
         raise ValueError('Repository is outside the server allowlist')
+    return slug,allowed
+
+def github(repo,ref,contract=None,*,gateway=None):
+    if contract is not None:validate_contract(contract)
+    slug,allowed=authorize(repo,ref)
     def read(path):
-        req=urllib.request.Request('https://api.github.com/repos/'+slug+path,headers={'User-Agent':'Parallax-Studio'})
-        if slug.lower() in allowed and os.getenv('GITHUB_TOKEN'):
+        req=urllib.request.Request((gateway or 'https://api.github.com')+'/repos/'+slug+path,headers={'User-Agent':'Parallax-Studio'})
+        if not gateway and slug.lower() in allowed and os.getenv('GITHUB_TOKEN'):
             req.add_unredirected_header('Authorization','Bearer '+os.environ['GITHUB_TOKEN'])
         with urllib.request.build_opener(Redirect).open(req,timeout=35) as r:b=r.read(LIMIT+1)
         if len(b)>LIMIT:raise ValueError('Archive exceeds 12 MB')
@@ -63,7 +67,33 @@ def language(files):
     for lang,ext in [('python',('.py',)),('node',('.js','.ts','.cjs','.mjs'))]:
         if any(testfile(n) and n.endswith(ext) for n in files):return lang
     raise ValueError('No supported test files found')
+def dependencies(files):
+    """Static, local imports only. No import resolution through the host."""
+    modules={n.removesuffix('.py').removesuffix('/__init__').replace('/','.'):n
+             for n in files if n.endswith('.py')}
+    graph={}
+    for path,text in files.items():
+        if not path.endswith('.py'):continue
+        try:tree=ast.parse(text)
+        except (SyntaxError,ValueError,RecursionError):continue
+        package=path.split('/')[:-1]
+        targets=set()
+        for node in ast.walk(tree):
+            if isinstance(node,ast.Import):
+                targets.update(a.name for a in node.names)
+            elif isinstance(node,ast.ImportFrom):
+                prefix=package[:len(package)+1-node.level] if node.level else []
+                module='.'.join(prefix+[node.module or '']).strip('.')
+                targets.add(module)
+                targets.update((module+'.'+a.name).strip('.') for a in node.names)
+        graph[path]={modules[key] for t in targets for key in (t,'src.'+t) if key in modules}
+    return graph
+
 def context(files,bug,trace):
+    graph=dependencies(files)
+    direct={dep for n in graph if n in trace or n[:-3].replace('/','.')+'::' in trace for dep in graph[n]}
+    indirect={dep for n in direct for dep in graph.get(n,())}
+
     tokens=set(re.findall(r'\b\w{4,}\b',bug.lower()))
     blocks=[]
     for n,s in files.items():
@@ -79,7 +109,7 @@ def context(files,bug,trace):
                         if len(pieces)>=80:break
             except (SyntaxError,ValueError):pass
         for start,part in pieces or [(1,s)]:
-            score=8*(n in trace)+len(tokens & set(re.findall(r'\w+', (n+' '+part).lower())))+5*bool(re.search(r'\b'+re.escape(part.split('(')[0].split()[-1] if part.split('(')[0].split() else 'unknown')+r'\b',trace))
+            score=4*(n in direct)+2*(n in indirect)+8*(n in trace)+len(tokens & set(re.findall(r'\w+', (n+' '+part).lower())))+5*bool(re.search(r'\b'+re.escape(part.split('(')[0].split()[-1] if part.split('(')[0].split() else 'unknown')+r'\b',trace))
             blocks.append((score,n,start,part[:2500]))
     if not blocks:raise ValueError('No editable source found')
     chosen=sorted(blocks,reverse=True)[:5]

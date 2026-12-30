@@ -6,7 +6,7 @@ import statistics
 import time
 import argparse
 from pathlib import Path
-from lab.engine import sample, apply_diff, SAMPLES
+from lab.engine import sample, reapply, SAMPLES
 from lab.sandbox import wasi, Job
 
 def inventory(rows):
@@ -28,8 +28,7 @@ def workload(path):
         for agent in row['agents']:
             for trial in agent['attempts']:
                 if 'tests' not in trial:continue
-                name=trial['file']
-                snapshot={**files,name:apply_diff(files[name],trial['diff'])}
+                snapshot=reapply(files,trial)
                 tasks.append((snapshot,case['boundaries'],inventory(trial['tests'])))
     if not tasks:raise ValueError('No executed trials in batch')
     return tasks

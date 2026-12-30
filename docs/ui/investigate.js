@@ -28,6 +28,11 @@ function openProject(old={}){
  <p id="model"></p><label id="spend"><input type="checkbox" name="confirmed"> I approve metered execution for this run within server limits.</label>
  <p role="alert"></p><button class="white">Start investigation ${icon('arrow')}</button></form>`;
  const form=$('#projectForm'),f=form.elements;
+ if(document.body.dataset.sprite==='private'){
+   f.backend.options[0].textContent='Private controller · Python WASI';
+   f.backend.options[1].remove();
+   f.count.value='2';f.attempts.value='2';
+ }
  for(const [key,v] of Object.entries(old))if(f[key])f[key].value=key==='boundaries'?JSON.stringify(v):v;
  if(old.contract){
    f.scope.value='function';
@@ -39,7 +44,7 @@ function openProject(old={}){
  $('#singleFunction').disabled=$('#singleFunction').hidden=f.scope.value!=='function';
  form.querySelector('fieldset').disabled=form.querySelector('fieldset').hidden=!!f.sample.value;
  const paid=f.backend.value==='fly'||document.body.dataset.model==='hosted';
- $('#model').textContent=(document.body.dataset.model==='hosted'?'Source excerpts and test failures go to the configured hosted model.':document.body.dataset.model==='gguf'?'Inference uses a local GGUF model.':'Inference uses local Ollama.')+(f.backend.value==='fly'?' Fresh Sprites, one per trial.':' Standard library Python only. No dependency installs.');
+ $('#model').textContent=(document.body.dataset.model==='hosted'?'Source excerpts and test failures go to the configured hosted model.':document.body.dataset.model==='gguf'?'Inference uses a local GGUF model.':'Inference uses local Ollama.')+(f.backend.value==='fly'? (document.body.dataset.pool==='qr'?' Existing Parallax Sprites, fresh Python WASI sandbox per trial.':' Fresh Sprites, one per trial.'):' Standard library Python only. No dependency installs.');
  $('#spend').hidden=!paid;f.confirmed.required=paid;f.confirmed.checked=false;
  }
  update();form.onchange=e=>{if(e.target!==f.confirmed)update()};
