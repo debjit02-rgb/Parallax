@@ -1,7 +1,7 @@
 """Evidence-driven orchestration. Repository source is data outside the sandbox."""
 import ast,concurrent.futures,difflib,os,re,time,hashlib,json
 from pathlib import Path
-from . import model,source,sandbox,mutations,controller
+from . import inference,model,source,sandbox,mutations,controller
 
 SAMPLES=Path(__file__).resolve().parents[1]/'samples'
 def sample(name):
@@ -22,6 +22,10 @@ def protect(old,new):
     if calls(b)-calls(a)-{'min','max','round','sum','len','sorted','abs','range','int','float','list','reversed','all','any'}:raise ValueError('New call outside pure operation list')
     consts={n.value for n in ast.walk(a) if isinstance(n,ast.Constant)}
     flags={k.value for k in ast.walk(b) if isinstance(k,ast.keyword) and k.arg in ('reverse','strict') and isinstance(k.value,ast.Constant) and type(k.value.value)==bool}
+    # Permit the None sentinel only as an identity comparison, never a new answer.
+    flags.update(n.comparators[0] for n in ast.walk(b) if isinstance(n,ast.Compare)
+                 and len(n.ops)==1 and isinstance(n.ops[0],(ast.Is,ast.IsNot))
+                 and isinstance(n.comparators[0],ast.Constant) and n.comparators[0].value is None)
     for n in ast.walk(b):
         if n in flags:continue
         if isinstance(n,ast.Constant) and n.value not in consts and (type(n.value)!=int or n.value not in {0,1,2,4,7,10,12,24,60,100,365,400,1000}):raise ValueError('New literal not permitted')
@@ -152,6 +156,7 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
             result['workers']=job.workers
             if any(not (w.get('destroyed') or w.get('sandbox_removed')) for w in job.workers):
                 raise RuntimeError('Unconfirmed Sprite cleanup')
+        if job.inference:result['inference']=job.inference
         result['ms']=round((time.monotonic()-start)*1000)
         notify(result['verdict'])
         return result
@@ -186,6 +191,15 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
                     tried.add(diff)
                     return edit,'Python expression search · '+reason
         return None,None
+    # Prepare first edits before dispatch on a small controller. A model slot
+    # must not serialize worker trials or be held across any worker network I/O.
+    prepared={}
+    if backend=='fly' and result['provider']=='gguf':
+        for index,idea in enumerate(ideas,1):
+            job.check()
+            notify(f'Preparing model edit {index}/{len(ideas)}')
+            try:prepared[index]=model.edit(ctx,idea,'',job,allowed)
+            except (ValueError,RuntimeError,TimeoutError) as exc:prepared[index]=exc
     def agent(pair):
         i,idea=pair
         record=dict(id=i,idea=idea,attempts=[],verdict='Investigating')
@@ -209,11 +223,14 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
                     method='Model proposal'
                     entry['method']=method
                     try:
-                        edit=model.edit(ctx,idea,feedback,job,allowed)
-                    except (RuntimeError,TimeoutError):
+                        if not attempt and i in prepared:
+                            edit=prepared[i]
+                            if isinstance(edit,Exception):raise edit
+                        else:edit=model.edit(ctx,idea,feedback,job,allowed)
+                    except (RuntimeError,TimeoutError) as failure:
                         job.check()
                         if attempt==0 and result['provider']=='gguf' and lang=='python' and req.get('attempts',3)>1:
-                            feedback='Local inference failed. Trying expression search.'
+                            feedback=(str(failure) if isinstance(failure,inference.InferenceFailure) else 'Local inference failed')+'. Trying expression search.'
                             entry['error']=feedback
                             log(feedback)
                             continue
@@ -231,6 +248,7 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
                 log(f'Testing attempt {attempt+1} · {method} · '+', '.join(changes))
                 started=time.monotonic()
                 rows=execute(changed)
+                if backend=='fly' and hasattr(job.local,'worker'):entry['worker']=job.local.worker
                 entry['ms']=round((time.monotonic()-started)*1000)
                 entry['tests']=rows
                 if [r['name'] for r in rows]!=[r['name'] for r in base]:raise ValueError('Test inventory changed')
@@ -262,6 +280,7 @@ def investigate(req,notify=lambda x:None,job=None,runner=None):
     for a in sorted(good,key=lambda x:len(x['attempts'][-1]['diff'])):
         log=a['attempts'][-1]
         notify(f"Clean verification · agent {a['id']}")
+        job.exclude_worker=log.get('worker')
         updated=reapply(files,log)
         job.check()
         try:

@@ -1,19 +1,39 @@
-// Optional CPU inference worker. Only receives a prompt and schema on stdin.
+// Only trusted model weights and JSON data enter this process.
 import {getLlama, LlamaChatSession} from 'node-llama-cpp';
-let data = '';
-for await (const chunk of process.stdin) data += chunk;
-const {prompt, shape} = JSON.parse(data);
-const compact = process.env.GGUF_COMPACT === "yes";
-const llama = await getLlama({gpu:false, build:'never'});
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+const {prompt, shape} = JSON.parse(input);
+const compact = process.env.GGUF_COMPACT === 'yes';
+const contextSize = compact ? 2048 : 6144;
+const maxTokens = compact ? 210 : 480;
+let stage = 'load', llama;
 try {
+  llama = await getLlama({gpu:false, build:'never'});
   const model = await llama.loadModel({modelPath:process.argv[2]});
-  const context = await model.createContext({contextSize:compact?2048:6144, threads:compact?1:2});
+  stage = 'context';
+  const context = await model.createContext({contextSize, threads:compact?1:2});
+  const tokens = model.tokenize(prompt);
+  const limit = context.contextSize - maxTokens - 160;
+  if (limit < 256) { stage = 'capacity'; throw Error(); }
+  // Preserve instructions and final source/feedback, reserving tokens for JSON.
+  const head = Math.floor(limit * .35);
+  const text = tokens.length <= limit ? prompt :
+    model.detokenize(tokens.slice(0,head)) + '\n[context shortened]\n' +
+    model.detokenize(tokens.slice(head-limit));
+  stage = 'grammar';
   const grammar = await llama.createGrammarForJsonSchema(shape);
   const session = new LlamaChatSession({contextSequence:context.getSequence()});
-  const text = await session.prompt(prompt + '\n/no_think', {
-    grammar, temperature:0.1, maxTokens:compact?210:480, budgets:{thoughtTokens:0}
+  stage = 'decode';
+  const raw = await session.prompt(text + '\n/no_think', {
+    grammar, temperature:0, maxTokens, budgets:{thoughtTokens:0}
   });
-  console.log('RESPONSE=' + JSON.stringify(grammar.parse(text)));
+  stage = 'parse';
+  const data = grammar.parse(raw);
+  console.log('RESPONSE=' + JSON.stringify({data,rss_kib:process.resourceUsage().maxRSS,
+    context:context.contextSize,input_tokens:tokens.length}));
+} catch {
+  console.error('PX_STAGE=' + stage);
+  process.exitCode=1;
 } finally {
-  await llama.dispose();
+  await llama?.dispose();
 }

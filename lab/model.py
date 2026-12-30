@@ -7,18 +7,8 @@ def schema(fields):
     return {'type':'object','properties':{k:{'type':'string'} for k in fields},'required':fields,'additionalProperties':False}
 def ask(prompt,shape,job=None):
     if os.getenv('MODEL_PROVIDER')=='gguf':
-        from pathlib import Path
-        from . import sandbox
-        path=Path(os.getenv('GGUF_PATH',''))
-        if not path.is_file():raise ValueError('Set GGUF_PATH to a trusted local model')
-        env={k:os.environ[k] for k in ('PATH','HOME','GGUF_COMPACT') if k in os.environ}
-        try:
-            output=sandbox.process(['node',str(Path(__file__).with_name('local_model.mjs')),str(path.resolve())],
-                                   json.dumps(dict(prompt=prompt,shape=shape)),120,job,env)
-            return json.loads(output.rsplit('RESPONSE=',1)[1].splitlines()[0])
-        except TimeoutError:raise
-        except (RuntimeError,OSError,IndexError,ValueError) as exc:
-            raise RuntimeError('Local GGUF inference failed. Check Node, node-llama-cpp and model settings.') from exc
+        from .inference import generate
+        return generate(prompt,shape,job)
     hosted=os.getenv('MODEL_PROVIDER','ollama')=='hosted'
     headers={'Content-Type':'application/json'}
     if hosted:

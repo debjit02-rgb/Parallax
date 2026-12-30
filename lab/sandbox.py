@@ -11,6 +11,8 @@ class Job:
         self.lock=threading.Lock()
         self.spawns=0
         self.workers=[]
+        self.inference=[]
+        self.local=threading.local()
         self.verifying=False
         self.publish=lambda update:None
     def check(self):

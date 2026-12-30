@@ -6,6 +6,23 @@ import re
 
 
 def variants(node):
+    if isinstance(node,ast.IfExp):
+        # Preserve the default branch when a condition indexes an empty sequence.
+        for lookup in ast.walk(node.test):
+            if (isinstance(lookup,ast.Subscript) and isinstance(lookup.value,ast.Name)
+                    and isinstance(lookup.slice,ast.Constant) and lookup.slice.value==0):
+                other=copy.copy(node)
+                other.test=ast.BoolOp(op=ast.And(),values=[lookup.value,node.test])
+                yield "empty sequence guard",other
+    if isinstance(node,ast.Call) and len(node.args)==1:
+        inner=node.args[0]
+        if isinstance(inner,ast.Call) and len(inner.args)>1:
+            # Optional positional argument bound to the wrong call in a pipeline.
+            for i,arg in enumerate(inner.args[1:],1):
+                if not isinstance(arg,ast.Name):continue
+                other=copy.deepcopy(node)
+                other.args.append(other.args[0].args.pop(i))
+                yield "forward argument to outer call",other
     if isinstance(node, ast.Compare) and len(node.ops) == 1:
         flip = {
             ast.Lt: ast.LtE,
@@ -84,6 +101,17 @@ def ranked(files, allowed, context):
         lines = files[name].splitlines()
         for fn in ast.walk(tree):
             if not isinstance(fn,ast.FunctionDef):continue
+            params=[a.arg for a in fn.args.args]
+            body=[s for s in fn.body if not (isinstance(s,ast.Expr) and isinstance(s.value,ast.Constant))]
+            # For transformations returning a parameter, explore a no-op on absent input.
+            if ('none' in words and body and isinstance(body[0],ast.Assign)
+                    and isinstance(body[-1],ast.Return) and isinstance(body[-1].value,ast.Name)
+                    and body[-1].value.id in params):
+                line=lines[body[0].lineno-1]
+                for param in params[:6]:
+                    if param!=body[-1].value.id:
+                        after=f'if {param} is None: return {body[-1].value.id}\n'+line.strip()
+                        candidates.append((5,'absent parameter guard',dict(file=name,before=line,after=after)))
             zero={n.targets[0].id for n in fn.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and isinstance(n.value,ast.Constant) and n.value.value==0}
             for stmt in ast.walk(fn):
                 if not isinstance(stmt,(ast.Assign,ast.Return)) or stmt.lineno!=stmt.end_lineno:continue
@@ -122,10 +150,18 @@ def ranked(files, allowed, context):
                             propose('check final accumulator',key+' == 0',4)
                 if len(candidates)>=100:break
             if len(candidates)>=100:break
+        # Edit only the endpoint expression. The containing slice can span lines.
+        endpoints={expr for sl in ast.walk(tree) if isinstance(sl,ast.Slice)
+                   for bound in (sl.lower,sl.upper) if bound is not None
+                   for expr in ast.walk(bound) if isinstance(expr,ast.BinOp)
+                   and isinstance(expr.op,(ast.Add,ast.Sub))
+                   and isinstance(expr.right,ast.Constant) and expr.right.value==1}
         for node in ast.walk(tree):
             if getattr(node, "lineno", None) != getattr(node, "end_lineno", None):
                 continue
-            for reason, other in variants(node):
+            edits=list(variants(node))
+            if node in endpoints:edits.insert(0,('slice endpoint offset',node.left))
+            for reason, other in edits:
                 line = lines[node.lineno - 1]
                 if len(line) > 400:
                     continue
@@ -139,6 +175,8 @@ def ranked(files, allowed, context):
                     + raw[node.end_col_offset :].decode()
                 )
                 score = len(words.intersection(reason.split()))
+                if reason in ('slice endpoint offset','forward argument to outer call','empty sequence guard'):
+                    score+=5
                 if reason=="one based indexing offset" and words.intersection({"index","numbering","offset"}):
                     score+=3
                 if reason=="swap argument order" and words.intersection({"recursion","recursive","recurrence"}):
