@@ -72,3 +72,9 @@ Recovered GitHub archive 564faad separately from the older Mac checkout. Prior e
 - First staging HTTP command timed out after the 4/9 baseline. Controller check found no remaining dispatch process or unresolved leases. Retried over a bounded WebSocket session.
 - 2026-12-30 private controller staging completed using a 12-minute read/exec grant for the three existing workers. Source retrieved via parallax-public. Baseline 4/9, clean rerun 9/9 in 169.726 s total. Two overlapping workers for 6.591 s by guest clocks. All three used. Five cleanup acknowledgements, no outstanding worker leases and controller staging removed. Winning diff SHA-256 matches demo/max_sublist_sum.diff. Both GGUF edit calls failed before testing. Structural search produced the winning edit.
 - 54/54 local tests passed. No production service changes. Remaining checks include live cancellation and failure recovery. Billing snapshot after validation showed no amount due. See evidence/staging.json.
+
+## Deployment 2026-12-30
+
+Published 547fd26 on main as a fast-forward from 564faad. Its tree is identical to local bc235f9. GitHub Tests and Pages deployment succeeded. The public HTML, CSS, cloud replay data, replay controls and investigation JS matched the release byte for byte.
+
+Updated the existing private Studio service on parallax-control. The previous application directory and a checked SQLite backup are retained alongside the deployment. No jobs were running before restart. Six history records remained after restart. The private controller served the updated UI assets and rejected direct anonymous access via the Fly gateway redirect. Default execution remains serial WASI. Worker dispatch requires a fresh scoped grant and opt-in. No production repair job was triggered.
