@@ -1,0 +1,6 @@
+{"oracle": null, "case": "boltons-original", "baseline": "3/3 passed", "verdict": "Inconclusive", "clean": [], "ms": 526}
+{"oracle": null, "case": "boltons-seeded", "baseline": "0/3 passed", "verdict": "Partially verified", "clean": ["3/3 passed"], "ms": 2325}
+{"oracle": null, "case": "more-itertools-original", "baseline": "4/4 passed", "verdict": "Inconclusive", "clean": [], "ms": 539}
+{"oracle": null, "case": "more-itertools-seeded", "baseline": "1/4 passed", "verdict": "Verified", "clean": ["4/4 passed"], "ms": 2343}
+{"oracle": "30/70 passed", "case": "QuixBugs-recursive-search", "baseline": "2/3 passed", "verdict": "Verified", "clean": ["3/3 passed"], "ms": 2682}
+{"oracle": null, "case": "contradictory", "baseline": "2/3 passed", "verdict": "Rejected", "clean": [], "ms": 1265}

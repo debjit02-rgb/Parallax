@@ -46,14 +46,20 @@ def plan(ctx,count,job=None):
     raw=ask('Trace the first failed example by hand with actual inputs. Identify the earliest incorrect intermediate value. Treat tests as immutable contracts. Only propose implementation changes, never blame the tests. Find up to '+str(count)+' distinct, plausible repair hypotheses based on these failures. Prefer fewer sound explanations. Each idea is one short specific sentence. Return JSON ideas.\n'+ctx,shape,job)
     ideas=raw.get('ideas',[]) if isinstance(raw,dict) else []
     if not isinstance(ideas,list) or not 1<=len(ideas)<=count or not all(type(x)==str and 1<=len(x.strip())<=420 for x in ideas):raise ValueError('Invalid hypotheses')
-    return list(dict.fromkeys(scrub(x.strip()) for x in ideas))
+    unique={}
+    for idea in ideas:
+        key=tuple(sorted(set(re.findall(r'\w+',idea.casefold()))))
+        if key:unique.setdefault(key,scrub(idea.strip()))
+    if not unique:raise ValueError('Empty hypotheses')
+    return list(unique.values())
 
 def edit(ctx,idea,feedback,job=None,choices=None):
     shape=schema(['file','before','after'])
+    if choices:shape['properties']['file']={'type':'string','enum':sorted(choices)}
     if os.getenv('MULTI_EDIT')=='yes' and os.getenv('MODEL_PROVIDER')!='gguf':
         batch={'type':'object','required':['edits'],'additionalProperties':False,
                'properties':{'edits':{'type':'array','minItems':1,'maxItems':4,'items':shape}}}
-        raw=ask('Return edits for one atomic repair. Use the fewest unique source lines needed across the selected files. Each before is one original line, each after one replacement. Preserve signatures and tests. No imports or constant answers.\n'+ctx+'\nHypothesis: '+idea+'\nFeedback: '+feedback,batch,job)
+        raw=ask('Return edits for one atomic repair. Trace imported helpers, base cases, running extrema, units and bounds. Fix the earliest divergent state. Use the fewest unique source lines needed across the selected files. Each before is one original line, each after one replacement (Python can use up to six lines relative to original indentation). Preserve signatures and tests. No imports or constant answers.\n'+ctx+'\nHypothesis: '+idea+'\nFeedback: '+feedback,batch,job)
         if not isinstance(raw,dict) or not isinstance(raw.get('edits'),list) or not 1<=len(raw['edits'])<=4:
             raise ValueError('Invalid edit set')
         return [validate_edit(item) for item in raw['edits']]
@@ -66,9 +72,9 @@ def edit(ctx,idea,feedback,job=None,choices=None):
                       and not re.match(r'^.+:\d+$',s) and not s.lstrip().startswith('#')})
         if lines and len(lines)<=60:shape['properties']['before']={'enum':lines}
         response=ask('Repair one line of code. Set after to the changed line. Do not repeat the original line. Keep all variable names.\n'+ctx.split('Failures:')[0]+'\nFirst failing check: '+ctx.split('Failures:')[-1].split('Original tests:')[0][:460]+'\nSource:\n'+ctx.split('\nSource:\n')[-1]+'\nTests:\n'+ctx.split('Original tests:\n')[-1].split('\nSource:')[0][:800]+'\nHypothesis: '+idea+'\nPrior feedback: '+feedback[:300],shape,job)
-    else:response=ask('Fix this bug. Return one JSON edit: file is a relative path WITHOUT the line number, before is ONE exact existing source line, after is its single line replacement. Preserve indentation. No test edits, no new imports, no hardcoded answers. Use the simplest general implementation. Trace inputs and intermediate assignments first. Prefer correcting a wrong intermediate assignment over compensating later. Prefer standard library options. On retry, change a different line or approach.\n'+ctx+'\nInvestigate: '+idea+'\nPrevious attempt: '+feedback,shape,job)
+    else:response=ask('Fix this bug. Return one JSON edit: file is a relative path WITHOUT the line number, before is ONE exact existing source line, after is its replacement (Python allows six lines with relative indentation). Preserve indentation. No test edits, no new imports, no hardcoded answers. Use the simplest general implementation. Trace inputs and intermediate assignments first. Prefer correcting a wrong intermediate assignment over compensating later. Prefer standard library options. On retry, change a different line or approach.\n'+ctx+'\nInvestigate: '+idea+'\nPrevious attempt: '+feedback,shape,job)
     return validate_edit(response)
 
 def validate_edit(response):
-    if not isinstance(response,dict) or set(response)!={'file','before','after'} or not all(type(x)==str and 0<len(x)<=500 and len(x.splitlines())==1 for x in response.values()):raise ValueError('Invalid candidate edit')
+    if not isinstance(response,dict) or set(response)!={'file','before','after'} or not all(type(x)==str and 0<len(x)<=500 and len(x.splitlines()) <= (6 if k=='after' else 1) for k,x in response.items()):raise ValueError('Invalid candidate edit')
     return response

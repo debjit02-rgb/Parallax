@@ -39,6 +39,13 @@ def request(job, task):
     from . import sandbox
     if os.getenv('ENABLE_FLY') != 'yes':
         raise ValueError('Fly spending is disabled')
+    if os.getenv('SPRITE_ADMIN_ONLY')=='yes':
+        from . import source,hosted
+        hosted.credentials()
+        job.check()
+        result=dispatch(task,source)
+        job.check()
+        return result
     name = os.getenv('FLY_CONTROLLER', 'parallax-control')
     org = os.getenv('FLY_ORG', '')
     if not re.fullmatch(r'parallax-control(?:-[a-z0-9-]+)?', name) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9-]{0,99}', org):

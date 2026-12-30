@@ -1,0 +1,47 @@
+{
+  "repo": "https://github.com/jkoppel/QuixBugs",
+  "ref": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "bug": "Maximum contiguous sum is wrong when the running sum becomes negative. Empty sublists allowed.",
+  "contract": {
+    "file": "python_programs/max_sublist_sum.py",
+    "function": "max_sublist_sum",
+    "cases": "json_testcases/max_sublist_sum.json"
+  },
+  "boundaries": [
+    {
+      "file": "python_programs/max_sublist_sum.py",
+      "function": "max_sublist_sum",
+      "args": [
+        [
+          -8,
+          3,
+          4
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "file": "python_programs/max_sublist_sum.py",
+      "function": "max_sublist_sum",
+      "args": [
+        [
+          -4,
+          -2
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "file": "python_programs/max_sublist_sum.py",
+      "function": "max_sublist_sum",
+      "args": [
+        [
+          3,
+          -1,
+          2
+        ]
+      ],
+      "expected": 4
+    }
+  ]
+}

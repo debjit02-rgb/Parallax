@@ -62,8 +62,8 @@
               shows you the evidence behind every recommendation.
             </p>
             <div class="actions">
-              <a href="#new" class="btn white"
-                >Start investigation <i data-i="arrow"></i></a
+              <a href="#cloud" class="btn white"
+                >Explore cloud runs <i data-i="arrow"></i></a
               ><button data-play="watch">
                 <i data-i="play"></i>Watch demo
               </button>
@@ -76,6 +76,14 @@
           aria-label="Recorded investigation demo"
         >
           <div id="demo" class="console"></div>
+        </section>
+        <section id="cloud" class="wrap" aria-label="Cloud evidence">
+          <small>RECORDED REPLAY &nbsp; / &nbsp; QUIXBUGS &nbsp; / &nbsp; 30 DEC 2026</small>
+          <h2>When the first two patches fail</h2>
+          <p>Compare two recorded Fly.io investigations of the same bug. No login or compute required.</p>
+          <button data-cloud="distributed">Three workers</button>
+          <button data-cloud="hosted">Single controller</button>
+          <div id="trialPanel" aria-live="polite"></div>
         </section>
         <section id="how" class="wrap">
           <h2 class="reveal">
@@ -117,7 +125,7 @@
             <p>Parallel debugging with<br />reproducible experiments.</p>
           </div>
           <div>
-            Product<a href="#product">Interactive demo</a
+            Product<a href="#cloud">Cloud evidence</a><a href="#product">Interactive demo</a
             ><a href="#studio">Workspace</a><a href="#how">How it works</a>
           </div>
           <div>
@@ -151,6 +159,8 @@
     <script src="ui/demo.js"></script>
     <script src="ui/components.js"></script>
     <script src="ui/landing.js"></script>
+    <script src="ui/cloud.js"></script>
+    <script src="ui/replays.js"></script>
     <script src="ui/investigate.js"></script>
     <script src="ui/studio.js"></script>
   </body>

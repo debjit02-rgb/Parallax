@@ -1,0 +1,89 @@
+1
+00:00:00,000 --> 00:00:03,000
+At exactly sixty seconds this expired
+pass still works.
+
+2
+00:00:03,000 --> 00:00:07,000
+Which change fixes it without breaking
+something else?
+
+3
+00:00:07,000 --> 00:00:11,000
+Here’s a second bug from QuixBugs. Pin
+the repository revision,
+
+4
+00:00:11,000 --> 00:00:16,000
+select one Python function and add three
+boundary checks.
+
+5
+00:00:16,000 --> 00:00:20,000
+With minus eight, three and four, the
+best slice sums
+
+6
+00:00:20,000 --> 00:00:24,000
+to seven. The original passes just four
+of nine checks.
+
+7
+00:00:24,000 --> 00:00:28,000
+Parallax tests competing AI proposals. A
+plausible explanation still needs
+
+8
+00:00:28,000 --> 00:00:32,000
+to survive execution. Both first
+attempts failed every check.
+
+9
+00:00:32,000 --> 00:00:37,000
+A Fly connector fetched the source.
+Three Sprites ran isolated
+
+10
+00:00:37,000 --> 00:00:42,000
+Python sandboxes. The run removed all
+six temporary directories.
+
+11
+00:00:42,000 --> 00:00:46,000
+These proposals broke four checks that
+used to pass.
+
+12
+00:00:46,000 --> 00:00:51,000
+Expand each trial to see exactly what
+regressed.
+
+13
+00:00:51,000 --> 00:00:56,000
+A structural retry found the change.
+Drop a negative running sum
+
+14
+00:00:56,000 --> 00:01:01,000
+to zero, so the next element can start a
+better slice.
+
+15
+00:01:01,000 --> 00:01:05,000
+A fresh sandbox passed all nine checks.
+The patch passed another
+
+16
+00:01:05,000 --> 00:01:09,000
+six hundred and twenty-five local cases.
+Download it for review.
+
+17
+00:01:09,000 --> 00:01:13,000
+That distributed run took about one
+hundred and fifty
+
+18
+00:01:13,000 --> 00:01:18,000
+seconds. Inspect the evidence yourself
+without a cloud account.

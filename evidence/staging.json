@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-30T03:57:16",
+  "scope": "Temporary private controller Store with parallax-public, pinned QuixBugs max_sublist_sum. No production UI changes. Worker times use guest clocks.",
+  "sha": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "provider": "gguf",
+  "ms": 169726,
+  "worker_count": 3,
+  "peak_guest_overlap": 2,
+  "base": "4/9",
+  "workers": [
+    {
+      "name": "parallax-3",
+      "start": 1798603039.6459243,
+      "end": 1798603040.9156387,
+      "sandbox_removed": true,
+      "phase": "baseline"
+    },
+    {
+      "name": "parallax-1",
+      "start": 1798603192.8987362,
+      "end": 1798603199.8904893,
+      "sandbox_removed": true,
+      "phase": "trial"
+    },
+    {
+      "name": "parallax-2",
+      "start": 1798603193.2993627,
+      "end": 1798603200.506015,
+      "sandbox_removed": true,
+      "phase": "trial"
+    },
+    {
+      "name": "parallax-3",
+      "start": 1798603202.7719338,
+      "end": 1798603203.990018,
+      "sandbox_removed": true,
+      "phase": "trial"
+    },
+    {
+      "name": "parallax-1",
+      "start": 1798603205.4855256,
+      "end": 1798603206.503232,
+      "sandbox_removed": true,
+      "phase": "verification"
+    }
+  ],
+  "verdict": "Verified",
+  "agents": [
+    {
+      "id": 1,
+      "verdict": "Verified",
+      "trials": [
+        {
+          "method": "Model proposal",
+          "result": "not executed",
+          "regressions": [],
+          "error": "Local inference failed. Trying expression search."
+        },
+        {
+          "method": "Python expression search \u00b7 lower bound at zero",
+          "result": "9/9",
+          "regressions": []
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "verdict": "Rejected",
+      "trials": [
+        {
+          "method": "Model proposal",
+          "result": "not executed",
+          "regressions": [],
+          "error": "Local inference failed. Trying expression search."
+        },
+        {
+          "method": "Python expression search \u00b7 minimum maximum",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        },
+        {
+          "method": "Python expression search \u00b7 arithmetic operator",
+          "result": "0/9",
+          "regressions": [
+            "test_parallax_contract.py::test_row_3",
+            "test_parallax_contract.py::test_row_5",
+            "boundary/2",
+            "boundary/3"
+          ]
+        }
+      ]
+    }
+  ],
+  "winner": 1,
+  "controller_directory_removed": true,
+  "clean": "9/9",
+  "patch_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c",
+  "connector": "parallax-public",
+  "execution": "Private Studio service.Store on parallax-control, isolated staging database, two hypotheses and three attempts maximum",
+  "remaining_worker_leases": 0,
+  "peak_overlap_seconds": 6.591,
+  "limitations": "The HTTP preflight timed out after baseline. These timings cover the successful WebSocket retry only. Both model edit calls failed before sandbox execution. Structural search supplied the winning patch."
+}

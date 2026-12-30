@@ -76,6 +76,9 @@ def fly(files,guards,job):
         if job.spawns>=int(os.getenv('MAX_SPRITES','8')) - int(not job.verifying):raise ValueError('Sprite budget exhausted')
         job.spawns+=1
     job.check()
+    if os.getenv('SPRITE_ADMIN_ONLY')=='yes':
+        from .hosted import credentials
+        credentials()
     if os.getenv('FLY_WORKER_POOL')=='qr':
         from . import pool
         return pool.execute(files,guards,job)

@@ -92,7 +92,11 @@ def dependencies(files):
 def context(files,bug,trace):
     graph=dependencies(files)
     direct={dep for n in graph if n in trace or n[:-3].replace('/','.')+'::' in trace for dep in graph[n]}
-    indirect={dep for n in direct for dep in graph.get(n,())}
+    indirect=set()
+    frontier=direct
+    for _ in range(4):
+        frontier={dep for n in frontier for dep in graph.get(n,())}-direct-indirect
+        indirect.update(frontier)
 
     tokens=set(re.findall(r'\b\w{4,}\b',bug.lower()))
     blocks=[]
@@ -112,7 +116,14 @@ def context(files,bug,trace):
             score=4*(n in direct)+2*(n in indirect)+8*(n in trace)+len(tokens & set(re.findall(r'\w+', (n+' '+part).lower())))+5*bool(re.search(r'\b'+re.escape(part.split('(')[0].split()[-1] if part.split('(')[0].split() else 'unknown')+r'\b',trace))
             blocks.append((score,n,start,part[:2500]))
     if not blocks:raise ValueError('No editable source found')
-    chosen=sorted(blocks,reverse=True)[:5]
+    ordered=sorted(blocks,reverse=True)
+    # Give dependencies a slot before returning more functions from the same module.
+    chosen=[]; seen=set()
+    for block in ordered:
+        if block[1] not in seen and block[1] in direct|indirect|{x[1] for x in ordered[:2]}:
+            chosen.append(block);seen.add(block[1])
+        if len(chosen)==3:break
+    chosen=(chosen+[x for x in ordered if x not in chosen])[:5]
     return '\n'.join(f'{n}:{i}\n{x}' for _,n,i,x in chosen)[:7500],{n for _,n,_,_ in chosen}
 
 def validate_contract(spec):

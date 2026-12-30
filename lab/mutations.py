@@ -82,6 +82,46 @@ def ranked(files, allowed, context):
         except (ValueError, SyntaxError):
             continue
         lines = files[name].splitlines()
+        for fn in ast.walk(tree):
+            if not isinstance(fn,ast.FunctionDef):continue
+            zero={n.targets[0].id for n in fn.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and isinstance(n.value,ast.Constant) and n.value.value==0}
+            for stmt in ast.walk(fn):
+                if not isinstance(stmt,(ast.Assign,ast.Return)) or stmt.lineno!=stmt.end_lineno:continue
+                val=stmt.value
+                if val is None:continue
+                def propose(reason,text,score):
+                    line=lines[stmt.lineno-1]
+                    raw=line.encode()
+                    after=raw[:val.col_offset].decode()+text+raw[val.end_col_offset:].decode()
+                    candidates.append((score,reason,dict(file=name,before=line,after=after)))
+                if isinstance(stmt,ast.Assign) and isinstance(stmt.targets[0],ast.Name):
+                    key=stmt.targets[0].id
+                    if key in zero and isinstance(val,ast.BinOp) and isinstance(val.op,ast.Add) and key not in {x.id for x in ast.walk(val) if isinstance(x,ast.Name)}:
+                        propose('preserve running maximum',f'max({key}, {ast.unparse(val)})',4)
+                # Recursive calls over a half-open interval must make progress.
+                # Change only a moved endpoint. Do not swap bounds or touch the
+                # comparison that defines equality.
+                if (isinstance(val,ast.Call) and isinstance(val.func,ast.Name)
+                        and val.func.id==fn.name and len(val.args)==2 and len(fn.args.args)==2
+                        and not val.keywords and all(isinstance(a,ast.Name) for a in val.args)):
+                    params=[a.arg for a in fn.args.args]
+                    for pos,op in enumerate((ast.Add,ast.Sub)):
+                        arg=val.args[pos]
+                        if arg.id not in params and val.args[1-pos].id==params[1-pos]:
+                            other=copy.copy(val)
+                            other.args=list(val.args)
+                            other.args[pos]=ast.BinOp(left=arg,op=op(),right=ast.Constant(1))
+                            propose('advance recursive interval endpoint',ast.unparse(other),6-pos)
+                if isinstance(val,ast.ListComp) and len(val.generators)==1 and isinstance(val.generators[0].iter,ast.Name):
+                    seq=val.generators[0].iter.id
+                    propose('preserve untransformed elements',seq+' + '+ast.unparse(val),3)
+                    propose('append untransformed elements',ast.unparse(val)+' + '+seq,2)
+                if isinstance(val,ast.Constant) and val.value is True:
+                    for key in sorted(zero):
+                        if any(isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id==key for n in ast.walk(fn)):
+                            propose('check final accumulator',key+' == 0',4)
+                if len(candidates)>=100:break
+            if len(candidates)>=100:break
         for node in ast.walk(tree):
             if getattr(node, "lineno", None) != getattr(node, "end_lineno", None):
                 continue

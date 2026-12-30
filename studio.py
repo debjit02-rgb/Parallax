@@ -108,9 +108,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply((ui/path[4:]).read_bytes(),mime=mimetypes.guess_type(path)[0] or 'application/octet-stream')
         if path not in ('/','/index.html'):return self.send_error(404)
         provider=os.getenv('MODEL_PROVIDER','ollama')
-        if provider not in ('hosted','ollama','gguf'):return self.send_error(503)
+        if provider not in ('hosted','ollama','gguf','search'):return self.send_error(503)
         page=(ROOT/'docs/index.html').read_text().replace('<body>',f'<body data-qr="{int(self.owner=="local" and not self.hosted)}" data-model="{provider}"><input type="hidden" name="token" value="{TOKEN}">')
-        if os.getenv('FLY_WORKER_POOL')=='qr':
+        if os.getenv('FLY_WORKER_POOL')=='qr' and os.getenv('ENABLE_FLY')=='yes':
             page=page.replace('<body ', '<body data-pool="qr" ',1)
         if private_sprite():
             page=page.replace('<body ', '<body data-sprite="private" ',1)

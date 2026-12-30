@@ -54,3 +54,21 @@
 - Observed a real server restart during a hosted job. The interrupted record persisted as failed with retry guidance. Browser checks use Chromium and authenticated responses fetched from the actual deployment, not Safari or a physical phone. Verification is limited to the inputs shown. No changes to the original public QR replay or GitHub main.
 - Final tests passed 41/41 (6.162 s) with packaged WASI and Node 24. Local Chromium smoke passed at 1440 and 390. Frontend labels distinguish existing pool from disposable execution. Docker template parsed and runtime smoke ran locally, but no Docker image build or production Machines deployment. Trial refused additional Sprites. No user payment method, plan, or existing QR service changed.
 - Re-submission of the interrupted sorting request under a fresh ID completed Verified in 127.874 s. Six of the twelve private demo job slots used for validation.
+
+## Priority 1 · local review
+Recovered GitHub archive 564faad separately from the older Mac checkout. Prior evidence is historical. No cloud use or publication.
+
+- Fresh development evaluation using MODEL_PROVIDER=search, two agents and at most three trials each. 9/10 clean in WASI. Gregorian leap-year logic unresolved. No model inference. All 2,085 extra cases passed across the nine successful patches.
+- Added AST-based redundancy filtering, dependency traversal, structural retries and bounded Python multiline replacements. Extra offline controls in heldout.py include upstream and injected faults. Baseline suite had 39 passes and two socket permission errors.
+
+- A held-out recursive search initially passed 3/3 but failed 40/70 separate inputs. Added a clean-only holdout field and recursive progress proposals. Retest rejected 33/73, accepted 73/73, then passed 102/102 distinct cases. This case is now a regression fixture.
+- Private dispatch implemented behind explicit opt-in. Added admin-only connector dispatch, isolated CLI configuration, retained ambiguous leases, worker timing and capped trials. No token minted or Fly resources contacted. Cloud replay data reproduces the recorded winning patch digest.
+
+- Mac reconnected. All 53 tests passed including loopback HTTP and failure history. Rebuilt both recorded views and checked the patch. Started a separate Ollama 7B evaluation.
+- Qwen2.5 7B Instruct via local Ollama with structural retries verified 10/10 on the development suite. Six winning model proposals, four winning structural alternatives. Audit matched every patch digest and passed 2,485/2,485 generated checks including 1800 to 2199. Inputs may overlap existing cases.
+- Second full suite passed 53/53. Browser at 1280 and 390 px showed both replay modes and expandable regression evidence without horizontal overflow. Studio pagination went from 2/5 to 5/5. Cancelled a retry and checked history. Download bytes tested by Node. No real video capture available. Recording assets under demo/. Private pool still requires scoped staging and a live cleanup test. Nothing published.
+
+- Fly staging preflight confirmed free-plan welcome credit and all four names. Found and corrected a generated worker import error. Added a real subprocess test of the trusted worker wrapper and WASI boundary.
+- First staging HTTP command timed out after the 4/9 baseline. Controller check found no remaining dispatch process or unresolved leases. Retried over a bounded WebSocket session.
+- 2026-12-30 private controller staging completed using a 12-minute read/exec grant for the three existing workers. Source retrieved via parallax-public. Baseline 4/9, clean rerun 9/9 in 169.726 s total. Two overlapping workers for 6.591 s by guest clocks. All three used. Five cleanup acknowledgements, no outstanding worker leases and controller staging removed. Winning diff SHA-256 matches demo/max_sublist_sum.diff. Both GGUF edit calls failed before testing. Structural search produced the winning edit.
+- 54/54 local tests passed. No production service changes. Remaining checks include live cancellation and failure recovery. Billing snapshot after validation showed no amount due. See evidence/staging.json.

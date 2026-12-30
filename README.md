@@ -1,6 +1,61 @@
 # Parallax
 
-Studio investigates small, authorized GitHub repositories. The QR expiration report remains a separate, reproducible demo. The static site shows recorded evidence only.
+One failing build, several competing fixes. Parallax compares candidate patches in isolated sandboxes, flags regressions and reruns the strongest candidate on a fresh snapshot. The developer downloads the diff for review.
+
+[Published QR replay](https://debjit02-rgb.github.io/Parallax/#run/demo) · [Local judge preview](docs/index.html#cloud) · [Recording guide](demo/SHOTLIST.md) · [Operations](OPERATIONS.md)
+
+![Original Studio workspace showing three QR patches and their test evidence](demo/images/ParallaxWorkspace.jpg)
+
+[Desktop landing page](demo/images/ParallaxLanding.jpg) · [Phone layout](demo/images/ParallaxMobile.jpg). These screenshots predate the new replay panel.
+
+## Why Sprites
+
+The [Hack-mas](https://fly.io/hackmas/) demonstration uses an existing controller, a public GitHub connector and three dedicated workers. Each worker receives a read-only source snapshot through a fresh WASI process. Click **Explore cloud runs** in this build to compare two recorded investigations of the same QuixBugs revision. Each model proposal lost four previously passing checks. Expression search found the verified change. The download matches the recorded patch SHA-256 in both runs.
+
+```mermaid
+flowchart TD
+  UI[Private Studio] --> C[Controller and SQLite]
+  C --> G[parallax-public connector]
+  G --> S[Pinned snapshot]
+  S --> A[Planner and candidate edits]
+  A --> P{Executor}
+  P --> L[Local WASI]
+  P --> W[Three Sprite workers]
+  W --> R[Compare tests and regressions]
+  L --> R
+  R --> V[Fresh rerun and reserved checks]
+  V --> D[Review diff or reject]
+  V --> C
+```
+
+## Reading the results
+
+| Evidence | Result | Scope |
+|---|---|---|
+| [Private pool staging](evidence/staging.json) | 4/9 to 9/9, 169.726 s | Three workers used, two concurrent. Both model edits failed. Structural search recovered the verified patch. |
+| [Distributed recording](cloud-validation.json) | 4/9 to 9/9, 149.945 s | Operator orchestration, three existing workers, six cleaned sandboxes |
+| Private recording | 4/9 to 9/9, 59.716 s | Serial controller WASI with a different model. Timings are not a speed comparison |
+| Prior Qwen2.5-Coder 1.5B development batch | 5/10 | Earlier AI-assisted runs |
+| [Qwen2.5 7B Instruct with structural retries](evidence/qwen7b.jsonl) | 10/10 | Six model patches and four structural winners. [2,485/2,485 extra checks](evidence/qwen7b-audit.jsonl) including 400 consecutive years |
+| [New offline development run](evidence/development.json) | 9/10 | Two structural search agents, three attempts each, no LLM |
+| [Separate generated checks](evidence/audit.jsonl) | 2,085/2,085 | Successful patches only, some inputs can overlap development data |
+
+Search alone still fails on Gregorian dates. Qwen corrected the century rule. The simple divisibility expression lacks century rules. Pagination needed a one-based offset, LIS needed a running maximum, powerset lost untransformed elements and the parentheses predicate ignored remaining depth. These informed the search operators. This is a development set, not an independent AI accuracy estimate.
+
+[External controls](evidence/held.jsonl) extract functions as text from pinned public ZIPs. QuixBugs recursive search initially passed three checks but failed 40/70 extra cases. Reserving those 70 until clean verification eliminated the weak patch. A revised candidate passed another 102 cases. Boltons clamp and more-itertools powerset were healthy controls with separately seeded defects. Clamp remained partial because no baseline check passed. The two-module iterator fixture passed 4/4. A contradictory specification was rejected. No upstream defect is claimed in those two libraries.
+
+## Repeat without cloud usage
+
+Configure WASI_HOME and Wasmtime using the original setup instructions. Download the GitHub source ZIP at [QuixBugs](https://github.com/jkoppel/QuixBugs/tree/4257f44b0ff1181dedaedee6a447e133219fcebf), [Boltons](https://github.com/mahmoud/boltons/tree/d31d821d56c8f7756af9c30a864077f2e5855321) and [more-itertools](https://github.com/more-itertools/more-itertools/tree/a49d0c5db3087f8788b0c0c9cf11769e1240850d). Keep the QuixBugs commit ZIP. The two control ZIPs expect master prefixes and the exact commit comment. Do not change test data to fit another revision.
+
+    export MODEL_PROVIDER=search
+    python3 offline_eval.py ~/Downloads/QuixBugs-4257*.zip > /tmp/parallax-result.jsonl
+    python3 independent.py ~/Downloads/QuixBugs-4257*.zip /tmp/parallax-result.jsonl
+    python3 heldout.py ~/Downloads
+    python3 build_replays.py
+    node check_replay.cjs
+
+To reproduce the hybrid run, export MODEL_PROVIDER=ollama, OLLAMA_MODEL=qwen2.5:7b-instruct and STRUCTURAL_RETRY=yes before running offline_eval.py and independent.py with a separate output path. The structural retries won on pagination, LIS, powerset and parentheses. Generated checks can overlap the development inputs. Results depend on model output. Keep the two result sets separate. The local offline profile never silently substitutes for a missing model. Final checks use the boundary JSON format and are submitted only to clean verification. Neither downloads nor this static page apply changes to repositories.
 
 ## Private Fly demo and evidence
 

@@ -1,0 +1,17 @@
+At exactly sixty seconds this expired pass still works. Which change fixes it without breaking something else?
+
+Here’s a second bug from QuixBugs. Pin the repository revision, select one Python function and add three boundary checks.
+
+With minus eight, three and four, the best slice sums to seven. The original passes just four of nine checks.
+
+Parallax tests competing AI proposals. A plausible explanation still needs to survive execution. Both first attempts failed every check.
+
+A Fly connector fetched the source. Three Sprites ran isolated Python sandboxes. The run removed all six temporary directories.
+
+These proposals broke four checks that used to pass. Expand each trial to see exactly what regressed.
+
+A structural retry found the change. Drop a negative running sum to zero, so the next element can start a better slice.
+
+A fresh sandbox passed all nine checks. The patch passed another six hundred and twenty-five local cases. Download it for review.
+
+That distributed run took about one hundred and fifty seconds. Inspect the evidence yourself without a cloud account.

@@ -11,10 +11,15 @@ def validate(data):
         value=data.get(key,3)
         if type(value) not in (int,str) or not str(value).isascii() or not str(value).isdigit():
             raise ValueError('Invalid agent or attempt count')
-    req={k:data[k] for k in ('sample','repo','ref','bug','backend','count','attempts','boundaries','contract') if k in data}
+    req={k:data[k] for k in ('sample','repo','ref','bug','backend','count','attempts','boundaries','holdout','contract') if k in data}
     if req.get('backend') not in ('wasi','fly'):raise ValueError('Choose an executor')
     if req['backend']=='fly' and (os.getenv('ENABLE_FLY')!='yes' or data.get('confirmed') is not True):
         raise ValueError('Fly is disabled or lacks explicit budget approval')
+    if req['backend']=='fly' and os.getenv('MODEL_PROVIDER')=='search':
+        raise ValueError('Offline search is local only')
+    if req['backend']=='fly' and os.getenv('SPRITE_ADMIN_ONLY')=='yes':
+        from .hosted import credentials
+        credentials()
     if os.getenv('MODEL_PROVIDER')=='hosted' and (os.getenv('ENABLE_HOSTED')!='yes' or data.get('confirmed') is not True):
         raise ValueError('Hosted model use is disabled or not confirmed')
     if not 1<=int(req.get('count',3))<=5 or not 1<=int(req.get('attempts',3))<=3:raise ValueError('Invalid agent or attempt count')
@@ -29,7 +34,9 @@ def validate(data):
         source.authorize(req['repo'],req['ref'])
         if not 3<=len(req['bug'].strip())<=1800:raise ValueError('Provide a bug description or failing test')
     if not isinstance(req.get('boundaries',[]),list) or len(req.get('boundaries',[]))>15:raise ValueError('Up to 15 boundary cases')
-    for c in req.get('boundaries',[]):
+    if not isinstance(req.get('holdout',[]),list) or len(req.get('holdout',[]))>100:
+        raise ValueError('Up to 100 final checks')
+    for c in req.get('boundaries',[])+req.get('holdout',[]):
         if (not isinstance(c,dict) or set(c)!={'file','function','args','expected'}
             or not isinstance(c['file'],str) or not c['file'].endswith('.py')
             or not isinstance(c['function'],str) or not re.fullmatch('[A-Za-z][A-Za-z0-9_]*',c['function'])

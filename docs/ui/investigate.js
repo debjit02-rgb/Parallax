@@ -21,7 +21,8 @@ function openProject(old={}){
  <label>JSONL path<input name="casePath" placeholder="cases/pricing.jsonl" required></label>
  </fieldset>
  <details><summary>Independent boundary checks</summary><p>Optional Python function checks. Without an independent check, a passing fix is only partially verified.</p>
- <textarea aria-label="Boundary JSON" name="boundaries" placeholder='[{"file":"maths.py","function":"double","args":[0],"expected":0}]'></textarea></details></fieldset>
+ <textarea aria-label="Boundary JSON" name="boundaries" placeholder='[{"file":"maths.py","function":"double","args":[0],"expected":0}]'></textarea>
+ <label>Final checks · JSON<textarea name="holdout" placeholder="Same format. Used only in clean verification."></textarea></label></details></fieldset>
  <label>Execution<select name="backend"><option value="wasi">Python · local WASI sandbox</option><option value="fly">Fly Sprites · metered</option></select></label>
  <div class="between"><label>Max hypotheses<input type="number" name="count" min="1" max="5" value="3" required></label>
  <label>Attempts per agent<input type="number" name="attempts" min="1" max="3" value="3" required></label></div>
@@ -30,10 +31,12 @@ function openProject(old={}){
  const form=$('#projectForm'),f=form.elements;
  if(document.body.dataset.sprite==='private'){
    f.backend.options[0].textContent='Private controller · Python WASI';
-   f.backend.options[1].remove();
+   if(document.body.dataset.pool==='qr')f.backend.options[1].textContent='Three Fly workers · metered';
+   else f.backend.options[1].remove();
    f.count.value='2';f.attempts.value='2';
  }
- for(const [key,v] of Object.entries(old))if(f[key])f[key].value=key==='boundaries'?JSON.stringify(v):v;
+ if(document.body.dataset.model==='search')f.backend.options[1]?.remove();
+ for(const [key,v] of Object.entries(old))if(f[key])f[key].value=['boundaries','holdout'].includes(key)?JSON.stringify(v):v;
  if(old.contract){
    f.scope.value='function';
    f.modulePath.value=old.contract.file;
@@ -44,7 +47,7 @@ function openProject(old={}){
  $('#singleFunction').disabled=$('#singleFunction').hidden=f.scope.value!=='function';
  form.querySelector('fieldset').disabled=form.querySelector('fieldset').hidden=!!f.sample.value;
  const paid=f.backend.value==='fly'||document.body.dataset.model==='hosted';
- $('#model').textContent=(document.body.dataset.model==='hosted'?'Source excerpts and test failures go to the configured hosted model.':document.body.dataset.model==='gguf'?'Inference uses a local GGUF model.':'Inference uses local Ollama.')+(f.backend.value==='fly'? (document.body.dataset.pool==='qr'?' Existing Parallax Sprites, fresh Python WASI sandbox per trial.':' Fresh Sprites, one per trial.'):' Standard library Python only. No dependency installs.');
+ $('#model').textContent=(document.body.dataset.model==='hosted'?'Source excerpts and test failures go to the configured hosted model.':document.body.dataset.model==='search'?'Python structural search only. No language model.':document.body.dataset.model==='gguf'?'Inference uses a local GGUF model.':'Inference uses local Ollama.')+(f.backend.value==='fly'? (document.body.dataset.pool==='qr'?' Existing Parallax Sprites, fresh Python WASI sandbox per trial.':' Fresh Sprites, one per trial.'):' Standard library Python only. No dependency installs.');
  $('#spend').hidden=!paid;f.confirmed.required=paid;f.confirmed.checked=false;
  }
  update();form.onchange=e=>{if(e.target!==f.confirmed)update()};
@@ -56,6 +59,7 @@ function openProject(old={}){
  if(req.scope==='function')req.contract={file:req.modulePath,function:req.symbol,cases:req.casePath};
  for(const key of ['modulePath','symbol','casePath','scope'])delete req[key];
  req.boundaries=JSON.parse(req.boundaries||'[]');
+ req.holdout=JSON.parse(req.holdout||'[]');
  const row=await sendJob('/api/jobs',req);location.hash='run/'+row.id;dialog.close()
  }catch(error){form.querySelector('[role=alert]').textContent=error.message;button.disabled=false}
  };
@@ -86,12 +90,14 @@ function watchJob(row){
  const graph=choices?`<div class="fan">${icon('graph')}<div>${choices}</div>${icon('list')}</div>`:'';
  const diffView=trial?.diff?`<pre class="review">${trial.diff.split('\n').map(l=>`<code class="${l.startsWith('+')?'green':l.startsWith('-')?'red':''}">${esc(l)}</code>`).join('\n')}</pre>`:'<p>No patch available for this attempt.</p>';
  const cards=agents.map((a,i)=>`<button class="between resultLine" data-agent="${i}">Agent ${a.id} <small>${esc(a.verdict)}</small> ${summary(a.attempts.at(-1)?.tests)}</button>`).join('');
+ const timings=(result?.workers??[]).filter(w=>w.sandbox_removed).map(w=>
+    `<div class="log">${esc(w.name)} · ${esc(w.phase)} · ${((w.end-w.start)*1000).toFixed(0)} ms · cleaned</div>`).join('');
  const views={
  Overview:graph+(result?cards:lines),
  Investigations:graph+(agent?`<p>${esc(agent.idea)}</p>`:'')+events.filter(s=>s.startsWith('Agent '+agent?.id+' ·')).map(s=>`<div class="log">${esc(s)}</div>`).join(''),
  Evidence:`<h3>Baseline · ${summary(result?.base??partial?.base)}</h3>${evidence(result?.base??partial?.base)}<h3>Candidate · ${summary(trial?.tests)}</h3>${evidence(trial?.tests)}<h3>Clean rerun</h3>${evidence(agent?.clean)}`,
- Logs:lines,'Code diff':diffView,
- Results:cards+`<p>${result?.winner?'Strongest passing candidate · Agent '+result.winner:live?'Investigation in progress':'No verified fix found.'}</p>${evidence(agent?.clean)}`
+ Logs:lines+timings,'Code diff':diffView,
+ Results:cards+timings+`<p>${result?.winner?'Strongest passing candidate · Agent '+result.winner:live?'Investigation in progress':'No verified fix found.'}</p>${evidence(agent?.clean)}`
  };
  const commands=live?'<button data-cancel>Cancel</button>':replayMode?'<button data-end>Exit replay</button>':'<button data-replay>Replay</button><button data-again>Retry</button>';
  const finding=agent?`<h3>Agent ${agent.id}</h3><p>${esc(agent.idea)}</p><small>${esc(agent.verdict)}</small>

@@ -1,5 +1,6 @@
 """Opt-in existing QR Sprite pool. Each trial gets a private, read-only WASI snapshot."""
-import base64
+import base64, math, tempfile
+from pathlib import Path
 import json
 import os
 import re
@@ -21,7 +22,7 @@ import base64,json,pathlib,subprocess,sys,os,time,tempfile
 files,program=json.loads(base64.b64decode({base64.b64encode(payload)!r}))
 start=time.time()
 with tempfile.TemporaryDirectory() as d:
-    root=pathlib.Path(d)
+    root=pathlib.Path(d).resolve()
     for name,contents in files.items():
         path=root/name
         if not path.resolve().is_relative_to(root):raise ValueError('Unsafe path')
@@ -39,17 +40,45 @@ def execute(files,guards,job):
     org=os.getenv('FLY_ORG','')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,99}',org):raise ValueError('Set FLY_ORG')
     while not slots.acquire(timeout=.5):job.check()
-    with lock:name=available.pop(0)
+    with lock:
+        last=job.workers[-1]['name'] if job.workers else ''
+        choices=[i for i,n in enumerate(available) if os.getenv('SPRITE_ADMIN_ONLY')!='yes'
+                 or not (Path(os.getenv('DATA_DIR','.parallax'))/'pool-leases'/n).exists()]
+        if not choices:
+            slots.release()
+            raise RuntimeError('No free worker with confirmed cleanup')
+        index=next((i for i in choices if not job.verifying or available[i]!=last),choices[0])
+        name=available.pop(index)
     try:
         job.check()
         args=[os.getenv('FLYCTL','flyctl'),'sprites','exec','-o',org,'-s',name,
               '--http-post','--stdin','--no-port-forward','--','bash','-s']
         env={k:os.environ[k] for k in ('PATH','HOME','FLY_CONFIG_DIR','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','SSL_CERT_FILE','SPRITE_TOKEN','FLY_API_TOKEN') if k in os.environ}
-        out=sandbox.process(args,script(files,guards),120,job,env)
+        hosted_run=os.getenv('SPRITE_ADMIN_ONLY')=='yes'
+        lease=None
+        if hosted_run:
+            from .hosted import credentials
+            # Ambiguous cancellation or remote failure leaves the slot unavailable
+            # until an operator confirms cleanup, including after controller restart.
+            grant=credentials()
+            folder=Path(os.environ['DATA_DIR'])/'pool-leases'
+            folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+            lease=folder/name
+            try:lease.touch(mode=0o600,exist_ok=False)
+            except FileExistsError:raise RuntimeError('Worker awaiting cleanup review') from None
+            with tempfile.TemporaryDirectory() as home:
+                env=dict(PATH=os.environ['PATH'],HOME=home,FLY_CONFIG_DIR=home,SPRITE_TOKEN=grant)
+                try:out=sandbox.process(args,script(files,guards),120,job,env)
+                except sandbox.Cancelled:raise
+                except (OSError,RuntimeError,ValueError,TimeoutError):
+                    raise RuntimeError('Worker dispatch failed. Check lease before reuse') from None
+        else:
+            out=sandbox.process(args,script(files,guards),120,job,env)
         report,sep,timing=out.partition('PX_TIMING=')
         if not sep:raise RuntimeError('Missing pool cleanup evidence')
         start,end,clean=json.loads(timing)
-        if clean is not True or end<start:raise RuntimeError('Unconfirmed sandbox cleanup')
+        if clean is not True or not all(type(x) in (int,float) and math.isfinite(x) for x in (start,end)) or not 0<=end-start<=50:raise RuntimeError('Unconfirmed sandbox cleanup')
+        if lease:lease.unlink()
         with job.lock:
             job.workers.append(dict(name=name,start=start,end=end,sandbox_removed=True,
                                     phase='verification' if job.verifying else 'trial'))
