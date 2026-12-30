@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live investigation · Parallax</title><link rel="icon" href="../ui/mark.svg">
+<link rel="stylesheet" href="live.css"><script defer src="live.js"></script></head>
+<body><main>
+<header><a class="brand" href="../"><img src="../ui/mark.svg" alt="">Parallax</a>
+<nav><a href="../#cloud">Fly replays</a><a href="https://youtu.be/VgQYXBCd0xw">Video ↗</a><a href="https://github.com/debjit02-rgb/Parallax">GitHub ↗</a></nav></header>
+<section class="intro"><small>LIVE INVESTIGATION &nbsp; / &nbsp; PYTHON</small>
+<h1>Which fix holds up?</h1>
+<p>Pick a bug. Compare three edits against the same tests, then challenge the strongest repair with 100 new inputs.</p></section>
+<div class="panel">
+<div class="row"><label>QuixBugs example<select id="case">
+<option value="max_sublist_sum">Maximum sublist sum</option>
+<option value="is_valid_parenthesization">Balanced parentheses</option></select></label>
+<button id="start">Run investigation &nbsp; →</button></div>
+<p id="bug"></p>
+<div id="runtime">Runs in your browser using Python and WebAssembly. The first run downloads the runtime. <a href="../#cloud">See recorded Fly Sprite runs ↗</a></div>
+</div>
+<section aria-live="polite" id="report">
+<div id="status">Choose an example to begin.</div>
+<div id="trials"></div><div id="result"></div></section>
+<footer><a href="https://github.com/jkoppel/QuixBugs/tree/4257f44b0ff1181dedaedee6a447e133219fcebf">QuixBugs · 4257f44b0f</a> · <a href="QuixBugs-LICENSE.txt">License</a> · Structural search · Only the selected function is tested.</footer>
+</main></body></html>

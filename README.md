@@ -2,6 +2,10 @@
 
 One failing build, several competing fixes. Parallax compares candidate patches in isolated sandboxes, flags regressions and reruns the strongest candidate on a fresh snapshot. The developer downloads the diff for review.
 
+[Run an investigation](https://debjit02-rgb.github.io/Parallax/live/) · [Watch the 89-second demo](https://youtu.be/VgQYXBCd0xw) · [Fly run evidence](https://debjit02-rgb.github.io/Parallax/#cloud)
+
+Choose **Maximum sublist sum** or **Balanced parentheses**. The browser runs the project's Python structural search in a Pyodide worker, compares three candidates, and tests a passing edit against 100 generated inputs in a fresh namespace. Expand a rejected diff to see the regression count. The downloaded patch targets the pinned QuixBugs revision. The public browser path uses no cloud credentials or model inference. The Fly panel separately replays the recorded Sprite investigations, including the model proposals.
+
 [Published QR replay](https://debjit02-rgb.github.io/Parallax/#run/demo) · [Local judge preview](docs/index.html#cloud) · [Recording guide](demo/SHOTLIST.md) · [Operations](OPERATIONS.md)
 
 ![Original Studio workspace showing three QR patches and their test evidence](demo/images/ParallaxWorkspace.jpg)
