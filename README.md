@@ -2,7 +2,9 @@
 
 One failing build, several competing fixes. Parallax compares candidate patches in isolated sandboxes, flags regressions and reruns the strongest candidate on a fresh snapshot. The developer downloads the diff for review.
 
-[Run an investigation](https://debjit02-rgb.github.io/Parallax/live/) · [Watch the 89-second demo](https://youtu.be/VgQYXBCd0xw) · [Fly run evidence](https://debjit02-rgb.github.io/Parallax/#cloud)
+[Run on a Fly Sprite](https://judge--parallax-control--default--debjit-modak.sprites.app/) · [Run in your browser](https://debjit02-rgb.github.io/Parallax/live/) · [Watch the 89-second demo](https://youtu.be/VgQYXBCd0xw) · [Fly run evidence](https://debjit02-rgb.github.io/Parallax/#cloud)
+
+The public judge service uses the parallax-public GitHub connector on the controller Sprite and runs two structural agents in separate WASI processes. Only two pinned examples are accepted. One job runs at a time with a 45-second cooldown and 30 starts total. The private Studio remains admin-only. If busy, use the browser option.
 
 Choose **Maximum sublist sum** or **Balanced parentheses**. The browser runs the project's Python structural search in a Pyodide worker, compares three candidates, and tests a passing edit against 100 generated inputs in a fresh namespace. Expand a rejected diff to see the regression count. The downloaded patch targets the pinned QuixBugs revision. The public browser path uses no cloud credentials or model inference. The Fly panel separately replays the recorded Sprite investigations, including the model proposals.
 
