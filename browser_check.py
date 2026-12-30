@@ -6,7 +6,7 @@ import studio
 from lab import service, sandbox
 from playwright.sync_api import sync_playwright, expect
 
-def exercise(browser,url,width,record):
+def exercise(browser,url,width,record,runtime):
     page=browser.new_page(viewport={'width':width,'height':844})
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
@@ -106,17 +106,31 @@ def exercise(browser,url,width,record):
     click('#projectForm button')
     click('[data-cancel]')
     expect(loc('.dynamic [role=status]')).to_have_text('Cancelled')
+    if runtime:
+        with patch.dict(os.environ,WASI_HOME=runtime,MODEL_PROVIDER='search'):
+            click('[data-again]')
+            loc('[name=sample]').select_option('off_by_one')
+            loc('[name=count]').fill('1')
+            click('#projectForm button')
+            expect(loc('.dynamic [role=status]')).to_have_text('Verified',timeout=45000)
+            click('[data-view="Results"]')
+            expect(loc('.dynamic')).to_contain_text('Python expression search')
+            with page.expect_download() as download:click('.dynamic a[download]')
+            assert '+    return value < limit' in download.value.path().read_text()
+            fit()
     assert not errors,errors
     print(width,'passed')
     page.close()
 
 def main():
+    runtime=os.getenv('WASI_HOME')
     path=Path('bench-results.jsonl')
+    if not path.exists():path=Path('evidence/qwen7b.jsonl')
     record=None
     if path.exists():
         for line in path.read_text().splitlines():
             row=json.loads(line)
-            if row.get('winner')==1 and len(row['agents'])>1 and row['verdict']=='Verified':
+            if Path('samples',row['project'],'case.json').is_file() and row.get('winner')==1 and len(row['agents'])>1 and row['verdict']=='Verified':
                 record=row
     def gate(files,guards,job):
         if 'def rank(' in files['logic.py']:
@@ -137,7 +151,7 @@ def main():
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                     for width in (1440,390):
-                        exercise(browser,f'http://127.0.0.1:{server.server_port}/',width,record)
+                        exercise(browser,f'http://127.0.0.1:{server.server_port}/',width,record,runtime)
                     browser.close()
             finally:
                 server.shutdown()

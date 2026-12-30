@@ -92,17 +92,20 @@ function watchJob(row){
  const cards=agents.map((a,i)=>`<button class="between resultLine" data-agent="${i}">Agent ${a.id} <small>${esc(a.verdict)}</small> ${summary(a.attempts.at(-1)?.tests)}</button>`).join('');
  const timings=(result?.workers??[]).filter(w=>w.sandbox_removed).map(w=>
     `<div class="log">${esc(w.name)} · ${esc(w.phase)} · ${((w.end-w.start)*1000).toFixed(0)} ms · cleaned</div>`).join('');
+ const inference=Array.isArray(result?.inference)?result.inference.map(e=>
+    `<div class="log">GGUF · ${esc(e.phase)} · ${esc(e.reason||e.status)} · ${Number(e.ms)} ms${e.rss_kib?' · peak '+Math.ceil(e.rss_kib/1024)+' MiB':''}</div>`).join(''):'';
+ const winner=agents.find(a=>a.id===result?.winner)?.attempts?.at(-1);
  const views={
  Overview:graph+(result?cards:lines),
  Investigations:graph+(agent?`<p>${esc(agent.idea)}</p>`:'')+events.filter(s=>s.startsWith('Agent '+agent?.id+' ·')).map(s=>`<div class="log">${esc(s)}</div>`).join(''),
  Evidence:`<h3>Baseline · ${summary(result?.base??partial?.base)}</h3>${evidence(result?.base??partial?.base)}<h3>Candidate · ${summary(trial?.tests)}</h3>${evidence(trial?.tests)}<h3>Clean rerun</h3>${evidence(agent?.clean)}`,
- Logs:lines+timings,'Code diff':diffView,
- Results:cards+timings+`<p>${result?.winner?'Strongest passing candidate · Agent '+result.winner:live?'Investigation in progress':'No verified fix found.'}</p>${evidence(agent?.clean)}`
+ Logs:lines+inference+timings,'Code diff':diffView,
+ Results:cards+timings+`<p>${result?.winner?'Strongest passing candidate · Agent '+result.winner+(winner?.method?' · '+esc(winner.method):''):live?'Investigation in progress':'No verified fix found.'}</p>${evidence(agent?.clean)}`
  };
  const commands=live?'<button data-cancel>Cancel</button>':replayMode?'<button data-end>Exit replay</button>':'<button data-replay>Replay</button><button data-again>Retry</button>';
  const finding=agent?`<h3>Agent ${agent.id}</h3><p>${esc(agent.idea)}</p><small>${esc(agent.verdict)}</small>
  ${trials.length?`<select aria-label="Attempt">${trials.map((v,i)=>`<option value="${i}" ${v===trial?'selected':''}>Attempt ${i+1}</option>`).join('')}</select>`:''}
- ${trial?.method?'<p>'+esc(trial.method)+'</p>':''}
+ ${trial?.method?'<p>'+esc(trial.method)+(trial.worker?' · '+esc(trial.worker):'')+'</p>':''}
  <p>${esc(trial?.error||summary(trial?.tests))}</p>
  ${trial?.regressions?.length?`<p class="red">Regressions · ${esc(trial.regressions.join(', '))}</p>`:''}
  ${tab==='Code diff'?'':diffView}
