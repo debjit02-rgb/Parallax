@@ -57,14 +57,33 @@ def edit(ctx,idea,feedback,job=None,choices=None):
         # Constrain file and original statement, never the proposed replacement.
         shape['properties']['file']={'enum':sorted(choices)}
         shape['properties']['after']['maxLength']=200
-        lines=sorted({s.strip() for s in ctx.split('\nSource:\n')[-1].splitlines()
-                      if 0<len(s.strip())<300 and not s.strip().endswith(':')
-                      and not re.match(r'^.+:\d+$',s) and not s.lstrip().startswith('#')})
+        snippet=ctx.split('\nSource:\n')[-1]
+        if len(choices)==1 and next(iter(choices)).endswith('.py'):
+            snippet=compact_source(snippet)
+        lines=sorted({s.strip() for s in snippet.splitlines()
+                      if 0<len(s.strip())<300 and (not s.strip().endswith(':') or s.lstrip().startswith(('if ', 'elif ')))
+                      and not re.match(r'^.+:\d+$',s) and not s.lstrip().startswith(('#','raise ','import ','from '))})
         if lines and len(lines)<=60:shape['properties']['before']={'enum':lines}
-        response=ask('Repair one line of code. Set after to the changed line. Do not repeat the original line. Keep all variable names.\n'+ctx.split('Failures:')[0]+'\nFirst failing check: '+ctx.split('Failures:')[-1].split('Original tests:')[0][:460]+'\nSource:\n'+ctx.split('\nSource:\n')[-1]+'\nTests:\n'+ctx.split('Original tests:\n')[-1].split('\nSource:')[0][:800]+'\nHypothesis: '+idea+'\nPrior feedback: '+feedback[:300],shape,job)
+        response=ask('Repair one line of code. Set after to the changed line. Do not repeat the original line. Keep all variable names. For invalid inputs, check existing guards first. Preserve indentation and trailing colons.\n'+ctx.split('Failures:')[0]+'\nFirst failing check: '+ctx.split('Failures:')[-1].split('Original tests:')[0][:460]+'\nSource:\n'+snippet+'\nTests:\n'+ctx.split('Original tests:\n')[-1].split('\nSource:')[0][:800]+'\nHypothesis: '+idea+'\nPrior feedback: '+feedback[:300],shape,job)
     else:response=ask('Fix this bug. Return one JSON edit: file is a relative path WITHOUT the line number, before is ONE exact existing source line, after is its replacement (Python allows six lines with relative indentation). Preserve indentation. No test edits, no new imports, no hardcoded answers. Use the simplest general implementation. Trace inputs and intermediate assignments first. Prefer correcting a wrong intermediate assignment over compensating later. Prefer standard library options. On retry, change a different line or approach.\n'+ctx+'\nInvestigate: '+idea+'\nPrevious attempt: '+feedback,shape,job)
     return validate_edit(response)
 
 def validate_edit(response):
     if not isinstance(response,dict) or set(response)!={'file','before','after'} or not all(type(x)==str and 0<len(x)<=500 and len(x.splitlines()) <= (6 if k=='after' else 1) for k,x in response.items()):raise ValueError('Invalid candidate edit')
     return response
+
+def compact_source(text):
+    """Exclude standalone documentation from model edits when a complete snippet parses."""
+    import ast
+    lines=text.splitlines()
+    start=int(bool(lines and re.fullmatch(r'.+\.py:\d+',lines[0])))
+    try:
+        tree=ast.parse('\n'.join(lines[start:]))
+    except (SyntaxError,ValueError,RecursionError):
+        return text
+    for node in ast.walk(tree):
+        if isinstance(node,ast.Expr) and isinstance(node.value,ast.Constant) and isinstance(node.value.value,str):
+            if not lines[start+node.lineno-1][:node.col_offset].strip() and not lines[start+node.end_lineno-1][node.end_col_offset:].strip():
+                for i in range(node.lineno-1,node.end_lineno):
+                    lines[start+i]=''
+    return '\n'.join(line for line in lines if line.strip())

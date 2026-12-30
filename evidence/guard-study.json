@@ -1,0 +1,54 @@
+{
+  "compact": {
+    "provider": "gguf",
+    "executor": "wasi",
+    "sha": "0946da011904ede7492d0d83b6d8127a21ff91a4",
+    "scope": "Historical zero input bug #14495. ValueError contract only, exception message not assessed. Single file in local WASI.",
+    "source_digest": "3f4c6abff541c82cf7cf2914b58e5837e60c2d84410b41fc10495fd66686430f",
+    "additional_checks": "100/100 passed",
+    "verdict": "Verified",
+    "winner": 1,
+    "ms": 77309,
+    "method": "Model proposal",
+    "diff": "--- a/binary_count_trailing_zeros.py\n+++ b/binary_count_trailing_zeros.py\n@@ -31,7 +31,7 @@\n         ...\n     TypeError: '<' not supported between instances of 'str' and 'int'\n     \"\"\"\n-    if a < 0:\n+    if a == 0 or a < 0:\n         raise ValueError(\"Input value must be a positive integer\")\n     if isinstance(a, float):\n         raise TypeError(\"Input value must be a 'int' type\")\n",
+    "base": 2,
+    "clean": 8
+  },
+  "historic": {
+    "provider": "search",
+    "executor": "wasi",
+    "sha": "0946da011904ede7492d0d83b6d8127a21ff91a4",
+    "scope": "Historical zero input bug #14495. ValueError contract only, exception message not assessed. Single file in local WASI.",
+    "source_digest": "3f4c6abff541c82cf7cf2914b58e5837e60c2d84410b41fc10495fd66686430f",
+    "additional_checks": "100/100 passed",
+    "verdict": "Verified",
+    "winner": 1,
+    "ms": 7837,
+    "method": "Python expression search \u00b7 comparison boundary",
+    "diff": "--- a/binary_count_trailing_zeros.py\n+++ b/binary_count_trailing_zeros.py\n@@ -31,7 +31,7 @@\n         ...\n     TypeError: '<' not supported between instances of 'str' and 'int'\n     \"\"\"\n-    if a < 0:\n+    if a <= 0:\n         raise ValueError(\"Input value must be a positive integer\")\n     if isinstance(a, float):\n         raise TypeError(\"Input value must be a 'int' type\")\n",
+    "base": 2,
+    "clean": 8
+  },
+  "guard": {
+    "provider": "gguf",
+    "executor": "wasi",
+    "sha": "0946da011904ede7492d0d83b6d8127a21ff91a4",
+    "scope": "Historical zero input bug #14495. ValueError contract only, exception message not assessed. Single file in local WASI.",
+    "source_digest": "3f4c6abff541c82cf7cf2914b58e5837e60c2d84410b41fc10495fd66686430f",
+    "verdict": "Rejected",
+    "winner": null,
+    "ms": 107663
+  },
+  "livechecked": {
+    "provider": "gguf",
+    "executor": "wasi",
+    "sha": "832304d0117d9d94a31d47a4b91b7a4dba8acfe7bf7914aeab0f501e56b152df",
+    "verdict": "Verified",
+    "winner": 2,
+    "ms": 46512,
+    "method": "Model proposal",
+    "diff": "--- a/logic.py\n+++ b/logic.py\n@@ -1,2 +1,2 @@\n def leap(year):\n-    return year % 4 == 0\n+    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0\n",
+    "base": 3,
+    "clean": 5
+  }
+}

@@ -97,3 +97,8 @@ Updated the existing private Studio service on parallax-control. The previous ap
 Integrated the b40c075 source archive onto cf730f1, preserving the six Mac deployment notes. The archive did not include the original commit objects. All 65 tests passed on the controller in a temporary copy with isolated history before rollout.
 
 Fresh structural search only, pinned QuixBugs revision 4257f44b0ff1181dedaedee6a447e133219fcebf. Run python3 blind_functions.py with the source ZIP and WASI_HOME. Two proposals, three attempts and two reserved checks per case. No tuning after selection. No verified repairs in five attempts. bucketsort, get_factors and next_permutation were rejected. bitcount and levenshtein encountered WASI runtime errors. Results repeated with diagnostic output. This evaluates new functions within a known repository, without an LLM. No claim about blind AI accuracy.
+
+## Historical guard study after 272c782
+- Local Qwen2.5-Coder 1.5B, WASI, two hypotheses and one model edit each. Single historical file from TheAlgorithms/Python issue #14495. Used a cached snapshot with the module as the only editable context. Zero must raise ValueError. Exception message not checked.
+- Published baseline and guard-only change rejected. After excluding documentation from model edits the model repaired the zero condition. 2/3 to 8/8 including five reserved inputs, then 100/100 extra positive integers. Structural search independently succeeded. This is a development rerun.
+- 67 tests passed. Live private Studio accepted a separate date job with local GGUF on the hosted controller and WASI, 3/5 to 5/5. No distributed pool used. No deployment.
