@@ -1,0 +1,206 @@
+{
+  "scope": "Local development probes, compact, two hypotheses. Not one uniform benchmark.",
+  "coder_1_5b_two_attempts": {
+    "project": "off_by_one",
+    "sha": "5f4392cd00235b37787d525890fbeeb88f1231fc03be66ef08fa9a55024ab4a6",
+    "verdict": "Verified",
+    "method": "Model proposal",
+    "diff": "--- a/logic.py\n+++ b/logic.py\n@@ -1,2 +1,2 @@\n def contains(value, limit):\n-    return value <= limit\n+    return value < limit\n",
+    "inference": [
+      {
+        "phase": "plan",
+        "queue_ms": 0,
+        "status": "decoded",
+        "rss_kib": 2055008,
+        "context": 2048,
+        "input_tokens": 264,
+        "ms": 22665
+      },
+      {
+        "phase": "edit",
+        "queue_ms": 0,
+        "status": "decoded",
+        "rss_kib": 2031144,
+        "context": 2048,
+        "input_tokens": 252,
+        "ms": 18005
+      },
+      {
+        "phase": "edit",
+        "queue_ms": 18008,
+        "status": "decoded",
+        "rss_kib": 2035536,
+        "context": 2048,
+        "input_tokens": 250,
+        "ms": 17138
+      },
+      {
+        "phase": "edit",
+        "queue_ms": 0,
+        "status": "decoded",
+        "rss_kib": 2042520,
+        "context": 2048,
+        "input_tokens": 340,
+        "ms": 20400
+      }
+    ],
+    "independent": {
+      "passed": 81,
+      "total": 81,
+      "patch_sha256": "b3c5c23b4fe30517afd309a131c5281929e78a290285645cb4e7bdc53b9bab79"
+    }
+  },
+  "qwen3_0_6b_one_attempt": [
+    {
+      "project": "sort",
+      "sha": "60edaaae608fc273361cf5038e0ec18ba4f21fdec3cb4308ba7c544fd156703d",
+      "verdict": "Rejected",
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1132072,
+          "context": 2048,
+          "input_tokens": 274,
+          "ms": 11563
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1142092,
+          "context": 2048,
+          "input_tokens": 257,
+          "ms": 9290
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 9291,
+          "status": "decoded",
+          "rss_kib": 1131964,
+          "context": 2048,
+          "input_tokens": 256,
+          "ms": 9280
+        }
+      ],
+      "ms": 33356
+    },
+    {
+      "project": "pagination",
+      "sha": "1f97d2e5f519040769d32a138e25444ff33b55daf7a6e7b477ffb516e4d2000f",
+      "verdict": "Rejected",
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1134556,
+          "context": 2048,
+          "input_tokens": 306,
+          "ms": 11096
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1137180,
+          "context": 2048,
+          "input_tokens": 292,
+          "ms": 9465
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 9466,
+          "status": "decoded",
+          "rss_kib": 1133516,
+          "context": 2048,
+          "input_tokens": 293,
+          "ms": 10371
+        }
+      ],
+      "ms": 32398
+    },
+    {
+      "project": "calculation",
+      "sha": "7dd4ce2087ab15c7894cdfe58c73b18ac140aadd40956baa3ef6f88c1bd68d25",
+      "verdict": "Rejected",
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1134100,
+          "context": 2048,
+          "input_tokens": 300,
+          "ms": 13562
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1139220,
+          "context": 2048,
+          "input_tokens": 287,
+          "ms": 9436
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 9437,
+          "status": "decoded",
+          "rss_kib": 1133776,
+          "context": 2048,
+          "input_tokens": 288,
+          "ms": 8758
+        }
+      ],
+      "ms": 34836
+    },
+    {
+      "project": "date",
+      "sha": "832304d0117d9d94a31d47a4b91b7a4dba8acfe7bf7914aeab0f501e56b152df",
+      "verdict": "Verified",
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1158916,
+          "context": 2048,
+          "input_tokens": 262,
+          "ms": 12662
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 1135856,
+          "context": 2048,
+          "input_tokens": 238,
+          "ms": 9410
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 9413,
+          "status": "decoded",
+          "rss_kib": 1161840,
+          "context": 2048,
+          "input_tokens": 252,
+          "ms": 12669
+        }
+      ],
+      "ms": 39225,
+      "method": "Model proposal",
+      "diff": "--- a/logic.py\n+++ b/logic.py\n@@ -1,2 +1,2 @@\n def leap(year):\n-    return year % 4 == 0\n+    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0\n",
+      "independent": {
+        "passed": 400,
+        "total": 400,
+        "patch_sha256": "952e93924eb091f4d559b018945a1e197c2801c75876875dcbb086085b38926e"
+      }
+    }
+  ],
+  "model_sha256": {
+    "coder_1_5b": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "qwen3_0_6b": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+  }
+}

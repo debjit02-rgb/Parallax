@@ -1,0 +1,380 @@
+{
+  "scope": "Private temporary Studio Store on parallax-control, dedicated SQLite, Qwen3 0.6B compact, real Fly workers. No production changes.",
+  "runs": [
+    {
+      "case": "max_sublist_sum",
+      "status": "Completed",
+      "verdict": "Verified",
+      "ms": 107136,
+      "base": "4/9 passed",
+      "workers": [
+        {
+          "name": "parallax-3",
+          "start": 1798619476.0496538,
+          "end": 1798619483.0922966,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619559.4043388,
+          "end": 1798619566.7246447,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-1",
+          "start": 1798619559.9208596,
+          "end": 1798619567.3101125,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619569.5652344,
+          "end": 1798619570.5824711,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-3",
+          "start": 1798619569.775592,
+          "end": 1798619571.1463,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-1",
+          "start": 1798619571.8200185,
+          "end": 1798619572.8369522,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619574.1438148,
+          "end": 1798619575.0621202,
+          "sandbox_removed": true,
+          "phase": "verification"
+        }
+      ],
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 834824,
+          "context": 2048,
+          "input_tokens": 841,
+          "ms": 25111
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 872092,
+          "context": 2048,
+          "input_tokens": 537,
+          "ms": 18378
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 765728,
+          "context": 2048,
+          "input_tokens": 534,
+          "ms": 21181
+        }
+      ],
+      "attempts": [
+        [
+          {
+            "worker": "parallax-2",
+            "method": "Model proposal"
+          },
+          {
+            "worker": "parallax-3",
+            "method": "Python expression search · lower bound at zero"
+          }
+        ],
+        [
+          {
+            "worker": "parallax-1",
+            "method": "Model proposal"
+          },
+          {
+            "worker": "parallax-2",
+            "method": "Python expression search · minimum maximum"
+          },
+          {
+            "worker": "parallax-1",
+            "method": "Python expression search · arithmetic operator"
+          }
+        ]
+      ],
+      "method": "Python expression search · lower bound at zero",
+      "worker": "parallax-3",
+      "clean": "9/9 passed",
+      "diff_sha256": "a55093626f6dcc154b161eb567641c3bb335fc756335ff69743f3b8d5171e79c",
+      "max_pair_overlap_ms_guest_clocks": 6804
+    },
+    {
+      "case": "off_by_one",
+      "status": "Completed",
+      "verdict": "Verified",
+      "ms": 77480,
+      "base": "3/5 passed",
+      "workers": [
+        {
+          "name": "parallax-3",
+          "start": 1798619577.1740866,
+          "end": 1798619578.2918434,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-1",
+          "start": 1798619614.1108377,
+          "end": 1798619615.3313594,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619614.1238792,
+          "end": 1798619615.3450224,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-3",
+          "start": 1798619617.9487112,
+          "end": 1798619619.12029,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-1",
+          "start": 1798619649.2464502,
+          "end": 1798619650.4650424,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619652.3244147,
+          "end": 1798619653.4460897,
+          "sandbox_removed": true,
+          "phase": "verification"
+        }
+      ],
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 862172,
+          "context": 2048,
+          "input_tokens": 264,
+          "ms": 13015
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 881476,
+          "context": 2048,
+          "input_tokens": 247,
+          "ms": 9283
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 878132,
+          "context": 2048,
+          "input_tokens": 248,
+          "ms": 9810
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 866884,
+          "context": 2048,
+          "input_tokens": 340,
+          "ms": 18372
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 868836,
+          "context": 2048,
+          "input_tokens": 255,
+          "ms": 13124
+        }
+      ],
+      "attempts": [
+        [
+          {
+            "worker": "parallax-1",
+            "method": "Model proposal"
+          },
+          {
+            "worker": "parallax-3",
+            "method": "Python expression search · comparison boundary"
+          }
+        ],
+        [
+          {
+            "worker": "parallax-2",
+            "method": "Model proposal"
+          },
+          {
+            "method": "Model proposal",
+            "error": "Duplicate patch. Try a different approach."
+          },
+          {
+            "worker": "parallax-1",
+            "method": "Model proposal"
+          }
+        ]
+      ],
+      "method": "Python expression search · comparison boundary",
+      "worker": "parallax-3",
+      "clean": "5/5 passed",
+      "diff_sha256": "b3c5c23b4fe30517afd309a131c5281929e78a290285645cb4e7bdc53b9bab79",
+      "max_pair_overlap_ms_guest_clocks": 1207
+    },
+    {
+      "case": "date",
+      "status": "Completed",
+      "verdict": "Verified",
+      "ms": 66343,
+      "base": "3/5 passed",
+      "workers": [
+        {
+          "name": "parallax-3",
+          "start": 1798619939.8484755,
+          "end": 1798619941.0175586,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-2",
+          "start": 1798619998.4895818,
+          "end": 1798619999.6099987,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-1",
+          "start": 1798619998.7873316,
+          "end": 1798620000.1567595,
+          "sandbox_removed": true,
+          "phase": "trial"
+        },
+        {
+          "name": "parallax-3",
+          "start": 1798620002.5060792,
+          "end": 1798620003.6265986,
+          "sandbox_removed": true,
+          "phase": "verification"
+        }
+      ],
+      "inference": [
+        {
+          "phase": "plan",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 855376,
+          "context": 2048,
+          "input_tokens": 262,
+          "ms": 23316
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 869188,
+          "context": 2048,
+          "input_tokens": 238,
+          "ms": 14784
+        },
+        {
+          "phase": "edit",
+          "queue_ms": 0,
+          "status": "decoded",
+          "rss_kib": 871896,
+          "context": 2048,
+          "input_tokens": 252,
+          "ms": 15728
+        }
+      ],
+      "attempts": [
+        [
+          {
+            "worker": "parallax-1",
+            "method": "Model proposal"
+          }
+        ],
+        [
+          {
+            "worker": "parallax-2",
+            "method": "Model proposal"
+          }
+        ]
+      ],
+      "diff": "--- a/logic.py\n+++ b/logic.py\n@@ -1,2 +1,2 @@\n def leap(year):\n-    return year % 4 == 0\n+    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0\n",
+      "method": "Model proposal",
+      "worker": "parallax-2",
+      "clean": "5/5 passed",
+      "diff_sha256": "952e93924eb091f4d559b018945a1e197c2801c75876875dcbb086085b38926e",
+      "max_pair_overlap_ms_guest_clocks": 823,
+      "separate_local_wasi_audit": {
+        "passed": 400,
+        "total": 400,
+        "patch_sha256": "952e93924eb091f4d559b018945a1e197c2801c75876875dcbb086085b38926e"
+      }
+    }
+  ],
+  "timeout_before_cli_notice_fix": {
+    "mode": "worker_timeout",
+    "worker": "parallax-3",
+    "error": "RuntimeError",
+    "retained": 1,
+    "ms": 1865,
+    "after_receipt_check": 1
+  },
+  "controlled_faults_after_fix": [
+    {
+      "mode": "worker_timeout",
+      "worker": "parallax-3",
+      "error": "RuntimeError",
+      "retained": 1,
+      "ms": 1427,
+      "after_receipt_check": 0
+    },
+    {
+      "mode": "worker_failure",
+      "worker": "parallax-1",
+      "error": "RuntimeError",
+      "retained": 1,
+      "ms": 2193,
+      "after_receipt_check": 0
+    },
+    {
+      "mode": "cancel",
+      "worker": "parallax-2",
+      "error": "Cancelled",
+      "retained": 1,
+      "ms": 9083,
+      "after_receipt_check": 0
+    }
+  ],
+  "cancellation_phase": "Active remote command with a delayed reply after guest cleanup",
+  "staging_directories_removed": true,
+  "outstanding_staging_leases": 0
+}

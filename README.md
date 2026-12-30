@@ -230,3 +230,18 @@ The static site in docs/ runs directly with HTML, CSS and JavaScript. No package
 Studio serves the same UI on loopback, injects its form token and accepts the original form POST on /start. A JSON Accept header requests a run identifier. QR runs poll /state. Repository investigations use /events/<id> for live evidence. The CLI embeds the shared report components and styles in standalone files. Geist and Geist Mono are served locally under their included SIL Open Font Licenses.
 
 Measured local runs and known limitations are recorded in [PROGRESS.md](PROGRESS.md) and [validation.json](validation.json).
+
+## Priority 1 evaluation
+
+See [private staging runs](evidence/priority1-staging.json), [local model probes](evidence/local-gguf.json), [historical function runs](evidence/historical-functions.json) and [operator guidance](OPERATIONS.md). Development results do not establish performance on arbitrary repositories.
+
+With the existing Wasmtime environment active and WASI_HOME set, run the local suite and evaluation from the project root.
+
+```sh
+python3 -m unittest -v
+MODEL_PROVIDER=search python3 generalize.py /tmp/parallax-snapshots
+python3 browser_check.py
+node check_replay.cjs
+```
+
+The browser check requires Playwright and Chromium. Set CHROMIUM_PATH if using a separate binary. The study fetches pinned source files for five BugsInPy cases and verifies SHA-256 before AST extraction. Only the selected historical functions and thin adapters run in WASI. The loader and context are scoped to isolate repair quality from retrieval and dependency installation. Two visible checks reproduce a failure and preserve a control. Additional cases are held back until clean verification. The original mixed run failed all five. Subsequent search-only rounds explored broader AST changes, fixed tuple conversion in the Tornado adapter and added multiline slice support. Final structural performance on these now-known cases was 4/5. The youtube-dl regex remained unresolved. No expected outputs changed. A new blind evaluation is needed.

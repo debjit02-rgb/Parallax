@@ -1,0 +1,467 @@
+{
+  "scope": "BugsInPy pinned functions only, fixed adapters. Not a blind repository benchmark.",
+  "initial_coder_1_5b_with_retries": [
+    {
+      "project": "tornado",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/tornadoweb/tornado/c9d2a3fa573987629ad576e991c2f3b65f4daab4/tornado/httputil.py",
+      "sha256": "72ca1125172bb23e1864782175cee25d383a144ea1073e60923e398b9bcb4a0f",
+      "function": "url_concat",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 85090,
+      "held_back": 2,
+      "attempts": [
+        [
+          "Model proposal / unexpected indent (<unknown>, line 29)",
+          "Python expression search · swap argument order / 0/2 passed",
+          "Python expression search · boolean conjunction disjunction / 1/2 passed"
+        ],
+        [
+          "Model proposal / unexpected indent (<unknown>, line 29)",
+          "Python expression search · swap argument order / 1/2 passed",
+          "Python expression search · swap argument order / 1/2 passed"
+        ]
+      ]
+    },
+    {
+      "project": "black",
+      "bug": 17,
+      "source": "https://raw.githubusercontent.com/psf/black/bbc09a4f013f2a584f143f3f5e3f76f6082367d4/black.py",
+      "sha256": "5b70bf29db38f7c7f1dc3bd452cc0e812f59fbd09df70981a12ea215891b7c21",
+      "function": "decode_bytes",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 152679,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Model proposal / Invalid candidate edit",
+          "Python expression search · comparison boundary / 0/2 passed",
+          "Model proposal / New call outside pure operation list"
+        ],
+        [
+          "Model proposal / Protected or unsafe line",
+          "Model proposal / Protected or unsafe line",
+          "Model proposal / Protected or unsafe line"
+        ]
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug": 43,
+      "source": "https://raw.githubusercontent.com/ytdl-org/youtube-dl/cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d/youtube_dl/utils.py",
+      "sha256": "6452e59a02035f4a1c04fb3094adf6f882a1b6c5d741432ae1a2f6beb7a1b793",
+      "function": "url_basename",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 96480,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change"
+        ],
+        [
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change"
+        ]
+      ]
+    },
+    {
+      "project": "keras",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/keras-team/keras/0cd3b07eb5de1aaaad84d1ff7f7c2ed7dab4b23c/docs/autogen.py",
+      "sha256": "6ad785db5827f2d47e7823d6a0f5b4fe9c4a8e4fcbe356251a70b6ee216f1ba8",
+      "function": "process_list_block",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 73054,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Model proposal / unmatched ')' (<unknown>, line 3)",
+          "Python expression search · preserve running maximum / 1/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed"
+        ],
+        [
+          "Model proposal / unmatched ')' (<unknown>, line 3)",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed"
+        ]
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug": 1,
+      "source": "https://raw.githubusercontent.com/tqdm/tqdm/8cc777fe8401a05d07f2c97e65d15e4460feab88/tqdm/contrib/__init__.py",
+      "sha256": "205b5254a0cb1b7c2f86362a2b49cc39e125a50adb023ec02b398fb7a638ca77",
+      "function": "tenumerate",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 112034,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Model proposal / New call outside pure operation list",
+          "Model proposal / New call outside pure operation list",
+          "Model proposal / New call outside pure operation list"
+        ],
+        [
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change",
+          "Model proposal / Missing or unsafe change"
+        ]
+      ]
+    }
+  ],
+  "first_search": [
+    {
+      "project": "tornado",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/tornadoweb/tornado/c9d2a3fa573987629ad576e991c2f3b65f4daab4/tornado/httputil.py",
+      "sha256": "72ca1125172bb23e1864782175cee25d383a144ea1073e60923e398b9bcb4a0f",
+      "function": "url_concat",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 7604,
+      "held_back": 2,
+      "attempts": [
+        [
+          "Python expression search · absent parameter guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · swap argument order / 0/2 passed",
+          "Python expression search · boolean conjunction disjunction / 1/2 passed",
+          "Python expression search · swap argument order / 1/2 passed"
+        ]
+      ]
+    },
+    {
+      "project": "black",
+      "bug": 17,
+      "source": "https://raw.githubusercontent.com/psf/black/bbc09a4f013f2a584f143f3f5e3f76f6082367d4/black.py",
+      "sha256": "5b70bf29db38f7c7f1dc3bd452cc0e812f59fbd09df70981a12ea215891b7c21",
+      "function": "decode_bytes",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 4884,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · empty sequence guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · comparison boundary / 0/2 passed",
+          "none / No unused structural proposal"
+        ]
+      ],
+      "winner": "Python expression search · empty sequence guard",
+      "clean": "5/5 passed",
+      "diff_sha256": "797e8fa8447744698df802909b7ef8ef3983d61905d6dbf8ab57445b3ccd304a"
+    },
+    {
+      "project": "youtube-dl",
+      "bug": 43,
+      "source": "https://raw.githubusercontent.com/ytdl-org/youtube-dl/cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d/youtube_dl/utils.py",
+      "sha256": "6452e59a02035f4a1c04fb3094adf6f882a1b6c5d741432ae1a2f6beb7a1b793",
+      "function": "url_basename",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 1843,
+      "held_back": 3,
+      "attempts": [
+        [
+          "none / No unused structural proposal"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ]
+    },
+    {
+      "project": "keras",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/keras-team/keras/0cd3b07eb5de1aaaad84d1ff7f7c2ed7dab4b23c/docs/autogen.py",
+      "sha256": "6ad785db5827f2d47e7823d6a0f5b4fe9c4a8e4fcbe356251a70b6ee216f1ba8",
+      "function": "process_list_block",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 6728,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · preserve running maximum / 1/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · append untransformed elements / 0/2 passed"
+        ],
+        [
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · append untransformed elements / 0/2 passed"
+        ]
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug": 1,
+      "source": "https://raw.githubusercontent.com/tqdm/tqdm/8cc777fe8401a05d07f2c97e65d15e4460feab88/tqdm/contrib/__init__.py",
+      "sha256": "205b5254a0cb1b7c2f86362a2b49cc39e125a50adb023ec02b398fb7a638ca77",
+      "function": "tenumerate",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 3538,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · forward argument to outer call / 2/2 passed"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ],
+      "winner": "Python expression search · forward argument to outer call",
+      "clean": "5/5 passed",
+      "diff_sha256": "a362cc4491967322486981ca92a44f72fbb28d4cf281d49a2eca6d07a69af9a0"
+    }
+  ],
+  "tuple_adapter_search": [
+    {
+      "project": "tornado",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/tornadoweb/tornado/c9d2a3fa573987629ad576e991c2f3b65f4daab4/tornado/httputil.py",
+      "sha256": "72ca1125172bb23e1864782175cee25d383a144ea1073e60923e398b9bcb4a0f",
+      "function": "url_concat",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 6882,
+      "held_back": 2,
+      "attempts": [
+        [
+          "Python expression search · absent parameter guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · swap argument order / 0/2 passed",
+          "Python expression search · boolean conjunction disjunction / 1/2 passed",
+          "Python expression search · swap argument order / 1/2 passed"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · absent parameter guard",
+      "clean": "4/4 passed",
+      "diff_sha256": "d1d1b18c7dbcc01ffa120496a6e4b30df884def94ee904715293ff3cae0830b5"
+    },
+    {
+      "project": "black",
+      "bug": 17,
+      "source": "https://raw.githubusercontent.com/psf/black/bbc09a4f013f2a584f143f3f5e3f76f6082367d4/black.py",
+      "sha256": "5b70bf29db38f7c7f1dc3bd452cc0e812f59fbd09df70981a12ea215891b7c21",
+      "function": "decode_bytes",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 4017,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · empty sequence guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · comparison boundary / 0/2 passed",
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · empty sequence guard",
+      "clean": "5/5 passed",
+      "diff_sha256": "797e8fa8447744698df802909b7ef8ef3983d61905d6dbf8ab57445b3ccd304a"
+    },
+    {
+      "project": "youtube-dl",
+      "bug": 43,
+      "source": "https://raw.githubusercontent.com/ytdl-org/youtube-dl/cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d/youtube_dl/utils.py",
+      "sha256": "6452e59a02035f4a1c04fb3094adf6f882a1b6c5d741432ae1a2f6beb7a1b793",
+      "function": "url_basename",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 1192,
+      "held_back": 3,
+      "attempts": [
+        [
+          "none / No unused structural proposal"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search"
+    },
+    {
+      "project": "keras",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/keras-team/keras/0cd3b07eb5de1aaaad84d1ff7f7c2ed7dab4b23c/docs/autogen.py",
+      "sha256": "6ad785db5827f2d47e7823d6a0f5b4fe9c4a8e4fcbe356251a70b6ee216f1ba8",
+      "function": "process_list_block",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 5141,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · preserve running maximum / 1/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · append untransformed elements / 0/2 passed"
+        ],
+        [
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · append untransformed elements / 0/2 passed"
+        ]
+      ],
+      "provider": "search"
+    },
+    {
+      "project": "tqdm",
+      "bug": 1,
+      "source": "https://raw.githubusercontent.com/tqdm/tqdm/8cc777fe8401a05d07f2c97e65d15e4460feab88/tqdm/contrib/__init__.py",
+      "sha256": "205b5254a0cb1b7c2f86362a2b49cc39e125a50adb023ec02b398fb7a638ca77",
+      "function": "tenumerate",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 3683,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · forward argument to outer call / 2/2 passed"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · forward argument to outer call",
+      "clean": "5/5 passed",
+      "diff_sha256": "a362cc4491967322486981ca92a44f72fbb28d4cf281d49a2eca6d07a69af9a0"
+    }
+  ],
+  "final_search": [
+    {
+      "project": "tornado",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/tornadoweb/tornado/c9d2a3fa573987629ad576e991c2f3b65f4daab4/tornado/httputil.py",
+      "sha256": "72ca1125172bb23e1864782175cee25d383a144ea1073e60923e398b9bcb4a0f",
+      "function": "url_concat",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 7854,
+      "held_back": 2,
+      "attempts": [
+        [
+          "Python expression search · absent parameter guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · swap argument order / 0/2 passed",
+          "Python expression search · boolean conjunction disjunction / 1/2 passed",
+          "Python expression search · swap argument order / 1/2 passed"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · absent parameter guard",
+      "clean": "4/4 passed",
+      "diff_sha256": "d1d1b18c7dbcc01ffa120496a6e4b30df884def94ee904715293ff3cae0830b5"
+    },
+    {
+      "project": "black",
+      "bug": 17,
+      "source": "https://raw.githubusercontent.com/psf/black/bbc09a4f013f2a584f143f3f5e3f76f6082367d4/black.py",
+      "sha256": "5b70bf29db38f7c7f1dc3bd452cc0e812f59fbd09df70981a12ea215891b7c21",
+      "function": "decode_bytes",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 4625,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · empty sequence guard / 2/2 passed"
+        ],
+        [
+          "Python expression search · comparison boundary / 0/2 passed",
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · empty sequence guard",
+      "clean": "5/5 passed",
+      "diff_sha256": "797e8fa8447744698df802909b7ef8ef3983d61905d6dbf8ab57445b3ccd304a"
+    },
+    {
+      "project": "youtube-dl",
+      "bug": 43,
+      "source": "https://raw.githubusercontent.com/ytdl-org/youtube-dl/cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d/youtube_dl/utils.py",
+      "sha256": "6452e59a02035f4a1c04fb3094adf6f882a1b6c5d741432ae1a2f6beb7a1b793",
+      "function": "url_basename",
+      "verdict": "Rejected",
+      "baseline": "1/2 passed",
+      "ms": 1567,
+      "held_back": 3,
+      "attempts": [
+        [
+          "none / No unused structural proposal"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search"
+    },
+    {
+      "project": "keras",
+      "bug": 9,
+      "source": "https://raw.githubusercontent.com/keras-team/keras/0cd3b07eb5de1aaaad84d1ff7f7c2ed7dab4b23c/docs/autogen.py",
+      "sha256": "6ad785db5827f2d47e7823d6a0f5b4fe9c4a8e4fcbe356251a70b6ee216f1ba8",
+      "function": "process_list_block",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 7843,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · slice endpoint offset / 2/2 passed"
+        ],
+        [
+          "Python expression search · preserve running maximum / 1/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed",
+          "Python expression search · preserve untransformed elements / 0/2 passed"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · slice endpoint offset",
+      "clean": "5/5 passed",
+      "diff_sha256": "28e57efb36d87757f8681926d7a25aea5508132f30c61dc53f1152fc2b1dced4"
+    },
+    {
+      "project": "tqdm",
+      "bug": 1,
+      "source": "https://raw.githubusercontent.com/tqdm/tqdm/8cc777fe8401a05d07f2c97e65d15e4460feab88/tqdm/contrib/__init__.py",
+      "sha256": "205b5254a0cb1b7c2f86362a2b49cc39e125a50adb023ec02b398fb7a638ca77",
+      "function": "tenumerate",
+      "verdict": "Verified",
+      "baseline": "1/2 passed",
+      "ms": 4236,
+      "held_back": 3,
+      "attempts": [
+        [
+          "Python expression search · forward argument to outer call / 2/2 passed"
+        ],
+        [
+          "none / No unused structural proposal"
+        ]
+      ],
+      "provider": "search",
+      "winner": "Python expression search · forward argument to outer call",
+      "clean": "5/5 passed",
+      "diff_sha256": "a362cc4491967322486981ca92a44f72fbb28d4cf281d49a2eca6d07a69af9a0"
+    }
+  ]
+}
